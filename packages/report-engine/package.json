@@ -1,6 +1,6 @@
 {
   "name": "@andinyx42069/report-engine",
-  "version": "0.1.13",
+  "version": "0.1.14",
   "type": "module",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
@@ -15,7 +15,7 @@
   ],
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/andinyx42069/lodestone-reports.git",
+    "url": "git+https://github.com/andinyx42069/lodestone-report-engine.git",
     "directory": "packages/report-engine"
   },
   "publishConfig": {

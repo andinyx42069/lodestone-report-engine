@@ -1,4 +1,4 @@
-# Lodestone Report Engine 0.1.13
+# Lodestone Report Engine 0.1.14
 
 This source snapshot contains the report engine and its PDF reader. It contains
 no application shell, hosting configuration, authentication system, saved data,
@@ -19,34 +19,47 @@ npm run verify
 
 The gate checks source privacy, engine boundaries, snapshot scope and source
 pins; builds both workspaces; discovers every public `run-*.mjs` test; and checks
-the package against the unchanged recovery artifact. No registry authentication
+the current package against its recovery artifact and checks the retained
+immutable 0.1.13 archive. No registry authentication
 is needed to install these workspaces and their public dependencies. No publish
 or deployment workflow is included.
 
 ## Provenance and package identity
 
-The source was exported from immutable engine tag `report-engine-v0.1.13`,
+The clean engine-only baseline was exported from immutable engine tag `report-engine-v0.1.13`,
 commit `68c9e8a1b7e3c952be5cb62e75c618e2b7424f9b`, in the original private
 repository. `PROVENANCE.json` and `SOURCE-MANIFEST.json` identify the export.
-The original repository and tag are unchanged. This snapshot starts a new Git
-history; original private ancestors are excluded. Its repository is
+The original repository and tag are unchanged. Version 0.1.14 adds a strict
+positioned PRN document resolver; the legacy text parser and labelled metadata
+contracts remain intact. See [the PRN geometry contract](docs/PRN-GEOMETRY.md).
+
+This engine-only history starts at a clean 0.1.13 root; original private
+ancestors are excluded. Its repository is
 `andinyx42069/lodestone-report-engine` and its snapshot tag is
-`report-engine-v0.1.13`. A clean root gives the snapshot different Git identities
+`report-engine-v0.1.14`. A clean root gives the snapshot different Git identities
 from the original tag. The external release record identifies the actual public
 commit and annotated tag objects.
 
-The unchanged recovery file is
+The retained unchanged 0.1.13 recovery file is
 `releases/report-engine/andinyx42069-report-engine-0.1.13.tgz`:
 
 - 111,528 bytes
 - SHA256 `01ba0902b1f6fcc7234db126ec57befdb741d80ad11f1ddf0c44d4a0b56f812d`
 - 55 package members
 
-Package metadata is preserved, including the original repository URL and legacy
-private-test script entries. Those private corpus commands are not supplied or
+The corresponding 0.1.14 recovery file is
+`releases/report-engine/andinyx42069-report-engine-0.1.14.tgz`.
+`releases/report-engine-artifacts.json` pins both archives. Verification compares
+a fresh 0.1.14 package byte for byte with its recovery file and scans every
+retained archive member through the source privacy policy.
+
+The 0.1.14 package points to the engine-only public repository. The immutable
+0.1.13 archive retains its original private repository URL. Legacy
+private-test script entries remain; those private corpus commands are not supplied or
 run by this snapshot. The supported command is the root verification gate.
-The registry copy of 0.1.13 has not been published. This snapshot does not adopt
-or deploy a package in any application.
+Registry publication remains pending. Verification neither publishes a registry package nor adopts or deploys a
+package in any application. Publication identities belong in the external
+release record.
 
 ## License status
 

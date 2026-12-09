@@ -1,6 +1,6 @@
 {
   "formatVersion": 1,
-  "engineVersion": "0.1.13",
+  "engineVersion": "0.1.14",
   "scope": [
     "packages/report-engine",
     "packages/pdf-reader"
@@ -13,17 +13,18 @@
   "privateGitAncestorsIncluded": false,
   "package": {
     "name": "@andinyx42069/report-engine",
-    "version": "0.1.13",
-    "recoveryFile": "releases/report-engine/andinyx42069-report-engine-0.1.13.tgz",
-    "bytes": 111528,
-    "sha256": "01ba0902b1f6fcc7234db126ec57befdb741d80ad11f1ddf0c44d4a0b56f812d",
-    "members": 55,
-    "originalPackageMetadataPreserved": true,
-    "registryPublication": "not completed"
+    "version": "0.1.14",
+    "recoveryFile": "releases/report-engine/andinyx42069-report-engine-0.1.14.tgz",
+    "bytes": 122017,
+    "sha256": "4fbd236d4f64a1079151f19a9a0f61af93ea8ffeca11e90f14214482b75e5706",
+    "members": 57,
+    "originalPackageMetadataPreserved": false,
+    "packageMetadataDelta": "Version advances to 0.1.14 and repository URL points to the engine-only public source. Registry/access policy and other metadata are unchanged.",
+    "registryPublication": "Pending at source-snapshot preparation; verification does not publish a registry package. Consult the external release record."
   },
   "pdfReaderPdfJs": "6.5.438",
   "licenseStatus": "No engine license declaration was found in the accepted original tag. This export adds no engine license grant.",
-  "wrapperChanges": "Engine-only root workspace, filtered dependency lock with original package versions/integrities, generic privacy/boundary/scope guards, source manifest, documentation and read-only CI. No engine or PDF-reader source behavior changes.",
+  "wrapperChanges": "Version 0.1.14 adds strict PRN document resolution and synthetic regressions, retains the unchanged PDF reader/dependencies, and scans every pinned recovery archive member. Other engine parser and clinical source is unchanged.",
   "upstreamFiles": [
     {
       "path": "packages/pdf-reader/package.json",
@@ -74,22 +75,10 @@
       "origin": "git:68c9e8a1b7e3c952be5cb62e75c618e2b7424f9b:packages/pdf-reader/tsconfig.json"
     },
     {
-      "path": "packages/report-engine/package.json",
-      "bytes": 952,
-      "sha256": "68f766f946da820eef38397df57be5f517b4dd192334c190b1f46f60b00bcdee",
-      "origin": "git:68c9e8a1b7e3c952be5cb62e75c618e2b7424f9b:packages/report-engine/package.json"
-    },
-    {
       "path": "packages/report-engine/src/data/psychotropics.ts",
       "bytes": 5430,
       "sha256": "7c3aa1517da8c84829d84c1892b30bcd66e6039871890a4bd3ce149aa58b8f33",
       "origin": "git:68c9e8a1b7e3c952be5cb62e75c618e2b7424f9b:packages/report-engine/src/data/psychotropics.ts"
-    },
-    {
-      "path": "packages/report-engine/src/index.ts",
-      "bytes": 3778,
-      "sha256": "b16ab4b564ef32f4141977fa4b607376f7664826a342dfe843f6d8883aa0f582",
-      "origin": "git:68c9e8a1b7e3c952be5cb62e75c618e2b7424f9b:packages/report-engine/src/index.ts"
     },
     {
       "path": "packages/report-engine/src/parse/assessmentHistory.ts",
@@ -180,12 +169,6 @@
       "bytes": 22270,
       "sha256": "ae0da8fd4d06e6f433419d2ea1fb7945fc131e2f4db165d0335e9aa0cd560027",
       "origin": "git:68c9e8a1b7e3c952be5cb62e75c618e2b7424f9b:packages/report-engine/src/parse/orders.ts"
-    },
-    {
-      "path": "packages/report-engine/src/parse/prnMedicationAudit.ts",
-      "bytes": 10891,
-      "sha256": "073ae94f92312d4cabeae455c392dd2647a5cf825415a6828c6ee3666b714a72",
-      "origin": "git:68c9e8a1b7e3c952be5cb62e75c618e2b7424f9b:packages/report-engine/src/parse/prnMedicationAudit.ts"
     },
     {
       "path": "packages/report-engine/src/parse/reportMetadata.ts",
@@ -333,6 +316,63 @@
     }
   ],
   "publicRepository": "https://github.com/andinyx42069/lodestone-report-engine",
-  "snapshotTag": "report-engine-v0.1.13",
-  "snapshotIdentity": "Clean-root source snapshot. Original private ancestors are excluded; actual public commit and annotated tag objects are recorded in the external release record."
+  "snapshotTag": "report-engine-v0.1.14",
+  "snapshotIdentity": "Engine-only history extends the clean 0.1.13 root. Original private ancestors are excluded; actual release commit and annotated tag objects belong in the external release record.",
+  "cleanSnapshotBaselineCommit": "91445dcad3e1b49c18c487149d736c46de666d17",
+  "modifiedUpstreamFiles": [
+    {
+      "path": "packages/report-engine/package.json",
+      "baseline": {
+        "path": "packages/report-engine/package.json",
+        "bytes": 952,
+        "sha256": "68f766f946da820eef38397df57be5f517b4dd192334c190b1f46f60b00bcdee",
+        "origin": "git:68c9e8a1b7e3c952be5cb62e75c618e2b7424f9b:packages/report-engine/package.json"
+      },
+      "current": {
+        "bytes": 958,
+        "sha256": "03e6be492c1137f160ebc0ea5f99185c00461feae87839e0d80ef6500375e017"
+      }
+    },
+    {
+      "path": "packages/report-engine/src/index.ts",
+      "baseline": {
+        "path": "packages/report-engine/src/index.ts",
+        "bytes": 3778,
+        "sha256": "b16ab4b564ef32f4141977fa4b607376f7664826a342dfe843f6d8883aa0f582",
+        "origin": "git:68c9e8a1b7e3c952be5cb62e75c618e2b7424f9b:packages/report-engine/src/index.ts"
+      },
+      "current": {
+        "bytes": 3818,
+        "sha256": "aca0ef0a561fd4db10184bb8b553158061aa896c6e6fe522f465fe5457920be3"
+      }
+    },
+    {
+      "path": "packages/report-engine/src/parse/prnMedicationAudit.ts",
+      "baseline": {
+        "path": "packages/report-engine/src/parse/prnMedicationAudit.ts",
+        "bytes": 10891,
+        "sha256": "073ae94f92312d4cabeae455c392dd2647a5cf825415a6828c6ee3666b714a72",
+        "origin": "git:68c9e8a1b7e3c952be5cb62e75c618e2b7424f9b:packages/report-engine/src/parse/prnMedicationAudit.ts"
+      },
+      "current": {
+        "bytes": 11216,
+        "sha256": "8cbad929d5db4995671c953963eef527ae6194b1da9297ea8391af37ff289f33"
+      }
+    }
+  ],
+  "sourceChanges": [
+    "packages/report-engine/src/parse/prnGeometry.ts",
+    "packages/report-engine/src/parse/prnMedicationAudit.ts",
+    "packages/report-engine/src/index.ts"
+  ],
+  "retainedRecoveryPackage": {
+    "name": "@andinyx42069/report-engine",
+    "version": "0.1.13",
+    "recoveryFile": "releases/report-engine/andinyx42069-report-engine-0.1.13.tgz",
+    "bytes": 111528,
+    "sha256": "01ba0902b1f6fcc7234db126ec57befdb741d80ad11f1ddf0c44d4a0b56f812d",
+    "members": 55,
+    "originalPackageMetadataPreserved": true,
+    "registryPublication": "not completed"
+  }
 }

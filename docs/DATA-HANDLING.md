@@ -4,7 +4,7 @@ Report processing stays in the local browser or local command. The shared
 engine has no network, telemetry, authentication, upload or storage service.
 
 This source tree contains only code, developer documentation, authored Test
-fixtures and the pinned engine recovery package. Public tests run without an
+fixtures and pinned engine recovery packages. Public tests run without an
 external report corpus. Do not add original reports, extracted records,
 identifying filenames or real people to tests, logs, issues or source archives.
 

@@ -41,11 +41,12 @@ const FOLLOW_UP_STATUSES = ['Effective', 'Ineffective', 'Unknown'] as const;
 
 type PrnFollowUpStatus = (typeof FOLLOW_UP_STATUSES)[number];
 
-type PrnSourceRow = {
+export type PrnSourceRow = {
   residentName: string;
   residentKey: string;
   administeredDateTime: string;
   administeredDateTimeIso: string;
+  /** Whole printed identity scalar; hashed into medRef, never a clinical date. */
   orderEffectiveStart: string;
   schedule: string;
   followUpStatus: PrnFollowUpStatus;
@@ -84,7 +85,12 @@ export function parsePrn(text: string): ParsedReport {
     });
   }
 
-  const neutralRows = parsed.rows.map(buildNeutralRow);
+  return buildPrnReport(parsed.rows, warnings);
+}
+
+/** Shared canonical projection; geometry validates its complete source first. */
+export function buildPrnReport(rows: readonly PrnSourceRow[], warnings: ParseWarning[] = []): ParsedReport {
+  const neutralRows = rows.map(buildNeutralRow);
 
   return {
     family: 'prn-med-audit',

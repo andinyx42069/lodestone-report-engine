@@ -127,3 +127,4 @@ export * from './parse/reportMetadata.js';
 export * from './parse/behaviorLocations.js';
 export * from './parse/behaviorCategories.js';
 export * from './parse/behaviorDocument.js';
+export * from './parse/prnGeometry.js';

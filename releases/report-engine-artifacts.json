@@ -5,6 +5,13 @@
       "version": "0.1.13",
       "file": "report-engine/andinyx42069-report-engine-0.1.13.tgz",
       "sha256": "01ba0902b1f6fcc7234db126ec57befdb741d80ad11f1ddf0c44d4a0b56f812d"
+    },
+    {
+      "version": "0.1.14",
+      "file": "report-engine/andinyx42069-report-engine-0.1.14.tgz",
+      "sha256": "4fbd236d4f64a1079151f19a9a0f61af93ea8ffeca11e90f14214482b75e5706",
+      "bytes": 122017,
+      "members": 57
     }
   ]
 }
