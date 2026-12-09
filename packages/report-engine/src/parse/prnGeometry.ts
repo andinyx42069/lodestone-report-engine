@@ -30,6 +30,7 @@ type Header = { metadata: ReportMetadata; end: number; layout: 'pcc-columns' | '
 type Resident = { name: string; key: string };
 type ResidentAnchor = Item & { sourceIds: string[]; lastBaseline: number };
 type SectionContext = { resident?: Resident; signature?: string; pageNumber: number };
+type CellCandidate = { sourceItems: Item[]; fieldItems: Item[]; dateItems: Item[]; top: number; from: number; to: number };
 const TITLE = 'PRN Medication Audit Report';
 const LABELS = ['Administered PRN Schedule', 'Administered Date', 'Administered By', 'Follow-up Status'];
 const MONTH = '(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:tember)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)';
@@ -381,6 +382,7 @@ function readColumns(items: Item[], header: Header, page: BehaviorPdfGeometryPag
     sections.push({ top: anchor.y - 3, bottom: (anchors[index + 1]?.y ?? bottom) - 3, resident: { name: collapseWhitespace(resident[1]), key: resident[2] } });
   }
   if (!sections.length || body.some(item => item.y < sections[0].top)) { fail('resident-anchor-unresolved'); return []; }
+  const serialization = serializedCellGuard(body, header, page, fail);
   const rows: PrnSourceRow[] = [];
   for (const section of sections) {
     const band = body.filter(item => item.y >= section.top && item.y < section.bottom);
@@ -406,10 +408,66 @@ function readColumns(items: Item[], header: Header, page: BehaviorPdfGeometryPag
       if (assigned.length !== detail.length || new Set(assigned).size !== detail.length) fail('unassigned-source-detail');
     }
     const resident = RESIDENT.exec(`${section.resident.name} (${section.resident.key})`)!;
-    rows.push(...readScheduleGroups(cells, dates, resident, section.bottom, fail));
+    rows.push(...readScheduleGroups(cells, dates, resident, section.bottom, fail, serialization.validate));
   }
+  serialization.finish();
   if (anchors.length) { const last = RESIDENT.exec(anchors[anchors.length - 1].text)!; context.resident = { name: collapseWhitespace(last[1]), key: last[2] }; }
   return rows;
+}
+
+function serializedCellGuard(body: Item[], header: Header, page: BehaviorPdfGeometryPage, fail: (code: string) => void): { validate: (cell: CellCandidate) => boolean; finish: () => void } {
+  type Role = 'resident' | 'schedule' | 'status' | 'date' | 'author' | 'followup' | 'medication';
+  const columns = header.columns!;
+  const role = (item: Item): Role => {
+    if (item.x < columns[0].x - 8) return 'resident';
+    if (item.x < (header.orderStatus ? header.orderStatus.x - 8 : columns[1].x - 8)) return 'schedule';
+    if (header.orderStatus && item.x < columns[1].x - 8) return 'status';
+    if (item.x < columns[2].x - 8) return 'date';
+    if (item.x < columns[3].x - 8) return 'author';
+    if (!header.medication || item.x < header.medication.x - 8) return 'followup';
+    return 'medication';
+  };
+  const runs: Array<{ role: Role; items: Item[] }> = [];
+  // Preserve the PDF reader's original array/drawing order. Coordinate sorting
+  // is only for text reconstruction elsewhere, never for cell ownership.
+  for (const item of body) {
+    const kind = role(item), last = runs[runs.length - 1];
+    if (last?.role === kind) last.items.push(item); else runs.push({ role: kind, items: [item] });
+  }
+  const schedules = runs.map((run, index) => ({ run, index })).filter(value => value.run.role === 'schedule');
+  const same = (left: Set<string>, right: Set<string>): boolean => left.size === right.size && [...left].every(id => right.has(id));
+  const major = (roles: Role[]): boolean => { let at = 0; if (roles[at] === 'status') at++; if (roles[at++] !== 'date' || roles[at++] !== 'author') return false; if (roles[at] === 'followup') at++; if (roles[at] === 'medication') at++; return at === roles.length; };
+  const rowMajor = (roles: Role[]): boolean => { let at = 0, seen = false; if (roles[at] === 'status') at++; while (at < roles.length) { if (roles[at++] !== 'date' || roles[at++] !== 'author') return false; seen = true; if (roles[at] === 'followup') at++; if (roles[at] === 'medication') at++; } return seen; };
+  const matched = new Set<number>(), owned = new Set(body.filter(item => role(item) === 'resident').map(item => item.id));
+  let previousRun = -1, previousTop = -Infinity;
+  if (!schedules.length || runs.slice(0, schedules[0]?.index ?? runs.length).some(run => run.role !== 'resident')) fail('cell-serialization-unresolved');
+  return {
+    validate(cell): boolean {
+      const sourceIds = new Set(cell.sourceItems.map(item => item.id)), fieldIds = new Set(cell.fieldItems.map(item => item.id));
+      const expected = new Set([...sourceIds, ...fieldIds]);
+      const hits = schedules.filter(({ run }) => run.items.some(item => expected.has(item.id)));
+      if (hits.length !== 1) { fail('cell-serialization-unresolved'); return false; }
+      const { run, index } = hits[0], position = schedules.indexOf(hits[0]);
+      const tail = runs.slice(index + 1, schedules[position + 1]?.index ?? runs.length), firstResident = tail.findIndex(value => value.role === 'resident');
+      const cells = tail.filter(value => value.role !== 'resident'), roles = cells.map(value => value.role);
+      let valid = same(expected, new Set(run.items.map(item => item.id))) && !matched.has(index) && index > previousRun && cell.top >= previousTop &&
+        (firstResident < 0 || tail.slice(firstResident).every(value => value.role === 'resident')) && (major(roles) || rowMajor(roles));
+      const indexes = new Map(run.items.map((item, at) => [item.id, at]));
+      const sourceOnly = [...sourceIds].filter(id => !fieldIds.has(id)).map(id => indexes.get(id) ?? Infinity);
+      const fieldOnly = [...fieldIds].filter(id => !sourceIds.has(id)).map(id => indexes.get(id) ?? -Infinity);
+      valid &&= Math.max(-1, ...sourceOnly) <= Math.min(Infinity, ...fieldOnly);
+      for (const kind of ['status', 'date', 'author', 'followup', 'medication'] as const) {
+        const expectedItems = kind === 'date' ? cell.dateItems : body.filter(item => role(item) === kind && item.y >= cell.from && item.y < cell.to);
+        const actualItems = cells.filter(value => value.role === kind).flatMap(value => value.items);
+        valid &&= same(new Set(expectedItems.map(item => item.id)), new Set(actualItems.map(item => item.id)));
+      }
+      if (!valid) { fail('cell-serialization-unresolved'); return false; }
+      matched.add(index); previousRun = index; previousTop = cell.top;
+      for (const item of [...run.items, ...cells.flatMap(value => value.items)]) { if (owned.has(item.id)) { fail('cell-serialization-unresolved'); return false; } owned.add(item.id); }
+      return true;
+    },
+    finish(): void { if (matched.size !== schedules.length || owned.size !== body.length || body.some(item => !owned.has(item.id))) fail('cell-serialization-unresolved'); },
+  };
 }
 
 function readResidentAnchors(lines: Line[]): ResidentAnchor[] | undefined {
@@ -431,9 +489,9 @@ function readResidentAnchors(lines: Line[]): ResidentAnchor[] | undefined {
   return anchors;
 }
 
-function readScheduleGroups(cells: Item[][], dates: Line[], resident: RegExpExecArray, bottom: number, fail: (code: string) => void): PrnSourceRow[] {
+function readScheduleGroups(cells: Item[][], dates: Line[], resident: RegExpExecArray, bottom: number, fail: (code: string) => void, validateCell: (cell: CellCandidate) => boolean): PrnSourceRow[] {
   const lines = toLines(cells[0]);
-  const markers: Array<{ first: number; last: number; value: string; prefix: string; fieldEnd: number }> = [];
+  const markers: Array<{ first: number; last: number; value: string; prefix: string; fieldEnd: number; items: Item[] }> = [];
   for (let index = 0; index < lines.length; index++) {
     const labelStart = /\bEffective(?= Start\b|$)/i.exec(lines[index].text);
     if (!labelStart) continue;
@@ -448,7 +506,7 @@ function readScheduleGroups(cells: Item[][], dates: Line[], resident: RegExpExec
       if (labelParts.slice(0, -1).some(text => text.includes(':')) || !/:\s*\S/.test(labelParts[labelParts.length - 1])) continue;
       const field = /^Effective Start Date:\s*(.+)$/i.exec(labelParts.join(' '));
       if (!field || !validOrderIdentityScalar(field[1])) continue;
-      markers.push({ first: index, last: index + length - 1, value: field[1], prefix, fieldEnd: Math.max(...parts.flatMap(line => line.items.map(item => item.y))) });
+      markers.push({ first: index, last: index + length - 1, value: field[1], prefix, fieldEnd: Math.max(...parts.flatMap(line => line.items.map(item => item.y))), items: parts.flatMap(line => line.items) });
       index += length - 1; break;
     }
   }
@@ -458,14 +516,14 @@ function readScheduleGroups(cells: Item[][], dates: Line[], resident: RegExpExec
   // incorrectly assign the later order identity to earlier administrations.
   const partialLabel = /(?:\bEffective Start\b|\bEffective$|^Start$|^Start Date\b|^Date\s*:)/i;
   if (lines.some((line, index) => !fieldLines.has(index) && partialLabel.test(line.text))) { fail('order-incomplete'); return []; }
-  const groups: Array<{ top: number; source: string[]; fieldEnd: number }> = [];
+  const groups: Array<{ top: number; source: string[]; fieldEnd: number; sourceItems: Item[]; fieldItems: Item[] }> = [];
   let previous = -1;
   for (const marker of markers) {
     const source = lines.slice(previous + 1, marker.first);
     if (marker.prefix) source.push({ ...lines[marker.first], text: marker.prefix });
     while (previous >= 0 && source.length && /^(?:Active|Inactive|Discontinued|On hold)$/i.test(source[0].text)) source.shift();
     if (!source.length || source.some(line => /^(?:Active|Inactive|Discontinued|On hold)$/i.test(line.text))) { fail('order-incomplete'); previous = marker.last; continue; }
-    groups.push({ top: source[0].y, source: [...source.map(line => line.text), `Effective Start Date: ${marker.value}`], fieldEnd: marker.fieldEnd });
+    groups.push({ top: source[0].y, source: [...source.map(line => line.text), `Effective Start Date: ${marker.value}`], fieldEnd: marker.fieldEnd, sourceItems: source.flatMap(line => line.items), fieldItems: marker.items });
     previous = marker.last;
   }
   if (!groups.length || dates[0].y < groups[0].top - 3) { fail('order-incomplete'); return []; }
@@ -476,9 +534,14 @@ function readScheduleGroups(cells: Item[][], dates: Line[], resident: RegExpExec
     const administrations = dates.filter(line => line.y >= group.top - 3 && line.y < end - 3);
     assignedDates.push(...administrations);
     if (!administrations.length) { fail('order-incomplete'); continue; }
+    // Bind the first dose to the first retained Schedule line in both
+    // directions. Earlier unowned Schedule text cannot take the identity of
+    // a later lone order when the earlier field and administration are absent.
+    if (Math.abs(administrations[0].y - group.top) > 3) { fail('order-incomplete'); continue; }
     // The complete own field belongs to the first administration band. A
     // later medication's field cannot retroactively bind an earlier dose.
     if (administrations[1] && group.fieldEnd >= administrations[1].y - 3) { fail('order-incomplete'); continue; }
+    if (!validateCell({ sourceItems: group.sourceItems, fieldItems: group.fieldItems, dateItems: administrations.flatMap(line => line.items), top: group.top, from: administrations[0].y - 3, to: end - 3 })) continue;
     for (const [rowIndex, date] of administrations.entries()) {
       const rowEnd = administrations[rowIndex + 1]?.y ?? end;
       const fields = cells.map(cell => toLines(cell.filter(item => item.y >= date.y - 3 && item.y < rowEnd - 3)).map(line => line.text));

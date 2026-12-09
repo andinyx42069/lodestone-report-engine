@@ -2,6 +2,8 @@ import assert from 'node:assert/strict';
 import {pathToFileURL} from 'node:url';
 import {parsePrn,resolvePrnGeometry} from '../dist/index.js';
 import {buildPrnComprehensiveDocument,buildPrnInlineWrappedEffectiveDocument,buildPrnSecondaryCaptionDocument,buildPrnSharedHeaderIntervalDocument,buildPrnWrappedEffectiveDocument,buildPrnWrappedResidentDocument,changePrnText} from './synthetic-prn-v14.mjs';
+import {buildPrnEarlierAdministrationLaterFieldDocument,buildPrnLoneLaterAdministrationDocument,buildPrnLongSharedOrderDocument} from './synthetic-prn-v14.mjs';
+import {buildPrnColumnMajorSharedOrderDocument} from './synthetic-prn-v14.mjs';
 import {addPrnText,buildPrnBlankNumberSlotDocument,buildPrnContinuationDocument,buildPrnGeometryDocument,buildPrnSharedOrderDocument,buildPrnStatusColumnDocument,buildPrnTerminalMedicationDocument,LEGACY_APP_PRN_LINES,legacyAppPrnPdfBytes,prnGeometryPdfBytes,refreshPrnDocument} from './synthetic-prn-v14.mjs';
 
 const readerUrl=process.env.BEHAVIORS_PDF_READER?pathToFileURL(process.env.BEHAVIORS_PDF_READER).href:new URL('../../pdf-reader/dist/index.js',import.meta.url).href;
@@ -86,4 +88,12 @@ for(const options of [{},{threeLines:true},{pageCount:2,comprehensive:true}]){
   const authored=buildPrnInlineWrappedEffectiveDocument(options),actual=resolvePrnGeometry(await extractBehaviorPdfGeometry(prnGeometryPdfBytes(authored)));actualPdfReads++;
   assert.equal(actual.status,'parsed',JSON.stringify(actual.diagnostics));assert.deepEqual(actual,resolvePrnGeometry(authored));
 }
+const longSharedAuthored=buildPrnLongSharedOrderDocument(),longSharedActual=resolvePrnGeometry(await extractBehaviorPdfGeometry(prnGeometryPdfBytes(longSharedAuthored)));actualPdfReads++;assert.equal(longSharedActual.status,'parsed',JSON.stringify(longSharedActual.diagnostics));assert.deepEqual(longSharedActual,resolvePrnGeometry(longSharedAuthored));
+for(const gap of [90,18]){
+  const actual=resolvePrnGeometry(await extractBehaviorPdfGeometry(prnGeometryPdfBytes(buildPrnLoneLaterAdministrationDocument({gap}))));actualPdfReads++;
+  assert.equal(actual.status,'rejected','A lone later administration cannot borrow earlier unowned Schedule text.');assert.deepEqual(actual.metadata,{});assert.deepEqual(actual.report.rows,[]);
+}
+const borrowedLaterField=resolvePrnGeometry(await extractBehaviorPdfGeometry(prnGeometryPdfBytes(buildPrnEarlierAdministrationLaterFieldDocument({gap:18}))));actualPdfReads++;assert.equal(borrowedLaterField.status,'rejected','An unadministered later block cannot lend its identity field to an earlier dose.');assert.deepEqual(borrowedLaterField.report.rows,[]);
+const cellMajorAuthored=buildPrnColumnMajorSharedOrderDocument(),cellMajorActual=resolvePrnGeometry(await extractBehaviorPdfGeometry(prnGeometryPdfBytes(cellMajorAuthored)));actualPdfReads++;assert.equal(cellMajorActual.status,'parsed',JSON.stringify(cellMajorActual.diagnostics));assert.deepEqual(cellMajorActual,resolvePrnGeometry(buildPrnSharedOrderDocument()));
+const resumedField=buildPrnGeometryDocument(),resumedPage=resumedField.pages[0],resumedMarker=resumedPage.textItems.find(item=>item.text==='Effective Start Date: 02/20/2027 08:00');resumedPage.textItems.splice(resumedPage.textItems.indexOf(resumedMarker),1);resumedPage.textItems.splice(resumedPage.textItems.findIndex(item=>item.text==='03/02/2027 10:15')+1,0,resumedMarker);const resumedActual=resolvePrnGeometry(await extractBehaviorPdfGeometry(prnGeometryPdfBytes(resumedField)));actualPdfReads++;assert.equal(resumedActual.status,'rejected');assert.deepEqual(resumedActual.report.rows,[]);
 console.log(JSON.stringify({passed:true,pdfjs:process.env.BEHAVIORS_PDFJS_VERSION||'engine-pinned',actualPdfReads,fixtureOrigin:'authored Test-only in-memory PDFs'}));

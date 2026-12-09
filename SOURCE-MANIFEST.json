@@ -33,8 +33,8 @@
       "sha256": "04099ac0de04fcbcc82b48609725d0d172ba17c50ba9c95e0ad729cfbbf0b057"
     },
     "docs/PRN-GEOMETRY.md": {
-      "bytes": 7781,
-      "sha256": "433087f24ff66cbcf946aa20d34898897f225e79b2728f905e2fd58c562987d3"
+      "bytes": 9169,
+      "sha256": "ab2f8376f8881904873d0c090425543ea94c33bfd9179f2dfa4132bda3d840ee"
     },
     "docs/VERIFICATION.md": {
       "bytes": 1987,
@@ -153,8 +153,8 @@
       "sha256": "ae0da8fd4d06e6f433419d2ea1fb7945fc131e2f4db165d0335e9aa0cd560027"
     },
     "packages/report-engine/src/parse/prnGeometry.ts": {
-      "bytes": 39211,
-      "sha256": "8264bc7eab88fee9599358d9c52312208f9bf6ddb375e9978b3dae348719b635"
+      "bytes": 45006,
+      "sha256": "69282ce0d971b997e228690a004df3b734e0ad4ec9d640501ac375a384dda744"
     },
     "packages/report-engine/src/parse/prnMedicationAudit.ts": {
       "bytes": 11216,
@@ -237,20 +237,20 @@
       "sha256": "b06d273ced4c914bb422129b2504266c2ba453ac77e0d502dab5a3afc6c1de47"
     },
     "packages/report-engine/test/run-prn-v14-geometry.mjs": {
-      "bytes": 49145,
-      "sha256": "5e70fca6c5505e8985cb13cb6c5152e5d7066e402b5727bcc6c6d9e5a77e4acf"
+      "bytes": 53055,
+      "sha256": "7e3e244692098a03f3ca557fe0febe1d5f88c078899622076d78c72ca6aa0bb9"
     },
     "packages/report-engine/test/run-prn-v14-pdf.mjs": {
-      "bytes": 8943,
-      "sha256": "9d50d205661a3e364adf5fcc8c28273c71c70a99d18b717211cc5fb71c80ad40"
+      "bytes": 11239,
+      "sha256": "4af8340ce55a9c0345d8b4689196dc22462fd52b8374c3ab39933be071c4cad9"
     },
     "packages/report-engine/test/synthetic-behavior-v1.mjs": {
       "bytes": 8581,
       "sha256": "5075ad46b4a90618e421b5dbdc71d2a84e35fd446f026455c852a74562e6cd15"
     },
     "packages/report-engine/test/synthetic-prn-v14.mjs": {
-      "bytes": 13455,
-      "sha256": "38a6058a6edfb7322405767287d804ecc0d4df860e3d5f017279cb9e5fdb936f"
+      "bytes": 16587,
+      "sha256": "7e0a9a46cacbe8b3494c7da2085599b405e40475196381a159d7c1a9691f7c7f"
     },
     "packages/report-engine/tsconfig.json": {
       "bytes": 277,
@@ -258,7 +258,7 @@
     },
     "PROVENANCE.json": {
       "bytes": 18202,
-      "sha256": "1f5844e3831a200d9a2a7e5b1af427b2a486323e6794cd9e344750c715c4b226"
+      "sha256": "d1b3ef2207969b2fdbeb6b88caaf369f541fe796134b93fff66737ace994e6c2"
     },
     "README.md": {
       "bytes": 3174,
@@ -266,15 +266,15 @@
     },
     "releases/report-engine-artifacts.json": {
       "bytes": 496,
-      "sha256": "84da184460b2403a80381bf8d0e9b8faa4028041a830158c23cb7d2835a792b8"
+      "sha256": "f70fb16b95c45faa1a0181c36b796eb92b6c41f79578ac8b0cf04b7756b3bfc0"
     },
     "releases/report-engine/andinyx42069-report-engine-0.1.13.tgz": {
       "bytes": 111528,
       "sha256": "01ba0902b1f6fcc7234db126ec57befdb741d80ad11f1ddf0c44d4a0b56f812d"
     },
     "releases/report-engine/andinyx42069-report-engine-0.1.14.tgz": {
-      "bytes": 122017,
-      "sha256": "4fbd236d4f64a1079151f19a9a0f61af93ea8ffeca11e90f14214482b75e5706"
+      "bytes": 123466,
+      "sha256": "6b68190b1ca6f787dc99b362022e12b5328d4d0c337c97a0bea93a652a5d666d"
     },
     "scripts/check-engine-boundary.mjs": {
       "bytes": 1056,

@@ -58,6 +58,25 @@ unsupported inline label cannot disappear into a later order. The complete
 field, measured at its last original source-item baseline, must finish before
 the group's second administration band. A later medication's field cannot
 retroactively give an earlier administration its order identity.
+The first administration and the first retained Schedule line must also share
+the same visual baseline within three points in either direction. This binds
+even a lone administration to its own printed Schedule block; disconnected or
+compact earlier orphan Schedule text cannot acquire a later medication's
+identity when its own field and administration are absent. Long descriptions,
+wrapped labels and later doses remain valid when their first band is bound.
+
+Order ownership additionally requires the PDF reader's unchanged item-array
+serialization. A complete Schedule and its entire own field must occupy one
+exact maximal contiguous Schedule-column run. Its Date/Author and any printed
+follow-up/ancillary cells must finish before Schedule returns for the next
+order. Supported transitions are the declared column-major cell sequence or
+repeated Date/Author administration rows; missing follow-up remains supported.
+Physical order, every source-item ID and every cell's geometric ownership must
+agree. Interleaved, reordered, resumed, partial or unowned runs reject the whole
+document before canonical projection. Sorting coordinates may reconstruct
+printed words; it never repairs or invents cell boundaries. This structural
+contract uses no drug dictionary, Status vocabulary, font inference or borrowed
+field. The separately declared labelled vertical legacy layout is unchanged.
 
 Despite its historical name, this field's **entire printed value is opaque
 order-identity material**, exactly as in the existing `parsePrn` contract. After

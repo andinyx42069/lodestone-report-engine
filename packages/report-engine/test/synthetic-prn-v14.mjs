@@ -72,7 +72,7 @@ export function buildPrnTerminalMedicationDocument({pageCount=1,rowsPerPage=1,de
   for(const page of document.pages){
     page.width=1100;
     addPrnText(page,'Medication',930,118);
-    for(let rowIndex=0;rowIndex<rowsPerPage;rowIndex++)addPrnText(page,detail,930,150+rowIndex*90);
+    for(let rowIndex=0;rowIndex<rowsPerPage;rowIndex++)insertPrnTextAfter(page,page.textItems.find(item=>item.x===765&&item.y===150+rowIndex*90),detail,930,150+rowIndex*90);
   }
   return refreshPrnDocument(document);
 }
@@ -82,7 +82,7 @@ export function buildPrnStatusColumnDocument({pageCount=1,rowsPerPage=1,detail='
   const document=terminalMedication?buildPrnTerminalMedicationDocument({pageCount,rowsPerPage}):buildPrnGeometryDocument({pageCount,rowsPerPage});
   for(const page of document.pages){
     addPrnText(page,'Status',430,118);
-    for(let rowIndex=0;rowIndex<rowsPerPage;rowIndex++)addPrnText(page,detail,430,150+rowIndex*90);
+    for(let rowIndex=0;rowIndex<rowsPerPage;rowIndex++)insertPrnTextBefore(page,page.textItems.find(item=>item.x===500&&item.y===150+rowIndex*90),detail,430,150+rowIndex*90);
   }
   return refreshPrnDocument(document);
 }
@@ -99,9 +99,10 @@ export function splitPrnText(document,original,parts,{pageNumber=1}={}){
   if(parts.join('')!==original)throw new Error('Fragmentation must preserve every authored source character.');
   const page=document.pages.find(page=>page.pageNumber===pageNumber),matches=page.textItems.filter(item=>item.text===original);
   if(matches.length!==1)throw new Error('The authored fragmentation must select exactly one item.');
-  const source=matches[0];page.textItems=page.textItems.filter(item=>item!==source);
+  const source=matches[0],index=page.textItems.indexOf(source);page.textItems=page.textItems.filter(item=>item!==source);
   let x=source.x;
-  for(const text of parts){const item=addPrnText(page,text,x,source.y);x+=item.width;}
+  const fragments=[];for(const text of parts){const item=addPrnText(page,text,x,source.y);fragments.push(item);x+=item.width;}
+  page.textItems=page.textItems.filter(item=>!fragments.includes(item));page.textItems.splice(index,0,...fragments);
   return refreshPrnDocument(document);
 }
 
@@ -126,6 +127,11 @@ export function addPrnText(page,text,x,y){
   const item={id:`prn-p${page.pageNumber}-text-${index}`,pageNumber:page.pageNumber,text,x,y,width:text.length*4,height:8,transform:[1,0,0,1,x,y],rotation:0};
   page.textItems.push(item);return item;
 }
+
+// Fixture authors choose the declared cell slot explicitly. Mutation helpers
+// and refreshPrnDocument never sort or repair a supplied source array.
+export function insertPrnTextBefore(page,anchor,text,x,y){if(!anchor||!page.textItems.includes(anchor))throw new Error('Authored cell slot is missing.');const item=addPrnText(page,text,x,y);page.textItems.pop();page.textItems.splice(page.textItems.indexOf(anchor),0,item);return item;}
+export function insertPrnTextAfter(page,anchor,text,x,y){if(!anchor||!page.textItems.includes(anchor))throw new Error('Authored cell slot is missing.');const item=addPrnText(page,text,x,y);page.textItems.pop();page.textItems.splice(page.textItems.indexOf(anchor)+1,0,item);return item;}
 
 export function refreshPrnDocument(document){
   document.pageCount=document.pages.length;
@@ -181,7 +187,7 @@ export function buildPrnWrappedResidentDocument(){
   const source=page.textItems.find(item=>item.text===syntheticPrnRow(0).resident);
   const match=/^(.+)\s+\(([^()\s]+)\)$/.exec(source.text);
   source.text=match[1];source.width=source.text.length*4;
-  addPrnText(page,`(${match[2]})`,source.x,source.y+16);
+  insertPrnTextAfter(page,source,`(${match[2]})`,source.x,source.y+16);
   return refreshPrnDocument(document);
 }
 
@@ -200,7 +206,7 @@ export function buildPrnSecondaryCaptionDocument({pageCount=1,descriptor='(Test 
       const prefix=addPrnText(page,`Page ${page.pageNumber} of`,760,62);addPrnText(page,String(pageCount),prefix.x+prefix.width+8,62);
       const resident=page.textItems.find(item=>/^Test, Resident \d+ \(/.test(item.text));
       const match=/^(.+)\s+\(([^()\s]+)\)$/.exec(resident.text);
-      resident.text=match[1];resident.width=resident.text.length*4;addPrnText(page,`(${match[2]})`,resident.x,resident.y+16);
+      resident.text=match[1];resident.width=resident.text.length*4;insertPrnTextAfter(page,resident,`(${match[2]})`,resident.x,resident.y+16);
     }
   }
   return refreshPrnDocument(document);
@@ -213,8 +219,8 @@ export function buildPrnWrappedEffectiveDocument({pageCount=1,scalar='** Example
   for(const page of document.pages){
     const source=page.textItems.find(item=>item.text===syntheticPrnRow().effective);
     source.text=threeLines?'Effective':'Effective Start';source.width=source.text.length*4;
-    if(threeLines)addPrnText(page,'Start',235,180);
-    addPrnText(page,`Date: ${scalar}`,235,threeLines?192:184);
+    const finalLabel=threeLines?insertPrnTextAfter(page,source,'Start',235,180):source;
+    insertPrnTextAfter(page,finalLabel,`Date: ${scalar}`,235,threeLines?192:184);
   }
   return refreshPrnDocument(document);
 }
@@ -230,6 +236,37 @@ export function buildPrnInlineWrappedEffectiveDocument({pageCount=1,separator=';
     const final=page.textItems.find(item=>item.text===`Date: ${scalar}`);final.y=threeLines?182:166;final.transform[5]=final.y;
     if(threeLines){const start=page.textItems.find(item=>item.text==='Start');start.y=166;start.transform[5]=166;}
   }
+  return refreshPrnDocument(document);
+}
+
+/** Earlier unowned Schedule text must not take a later lone dose's identity. */
+export function buildPrnLoneLaterAdministrationDocument({gap=90}={}){
+  const document=buildPrnContinuationDocument({samePage:true}),page=document.pages[0];
+  page.textItems=page.textItems.filter(item=>!(item.x===235&&item.y===168)&&!(item.y===150&&item.x>=500));
+  for(const item of page.textItems)if(item.y>=240){item.y+=gap-90;item.transform[5]=item.y;}
+  return refreshPrnDocument(document);
+}
+
+/** A later unadministered block cannot lend its field to an earlier dose. */
+export function buildPrnEarlierAdministrationLaterFieldDocument({gap=90}={}){
+  const document=buildPrnContinuationDocument({samePage:true}),page=document.pages[0];
+  page.textItems=page.textItems.filter(item=>!(item.x===235&&item.y===168)&&!(item.y===240&&item.x>=500));
+  for(const item of page.textItems)if(item.y>=240){item.y+=gap-90;item.transform[5]=item.y;}
+  return refreshPrnDocument(document);
+}
+
+/** A tall but complete own Schedule block with two administrations. */
+export function buildPrnLongSharedOrderDocument(){
+  const document=buildPrnSharedOrderDocument(),page=document.pages[0];
+  const field=page.textItems.find(item=>item.text===syntheticPrnRow().effective);field.y=216;field.transform[5]=216;
+  for(const[text,y]of [['AUTHORED INSTRUCTION A',166],['AUTHORED INSTRUCTION B',182],['AUTHORED INSTRUCTION C',198]])insertPrnTextBefore(page,field,text,235,y);
+  return refreshPrnDocument(document);
+}
+
+/** Explicit authored column-major serialization of one shared Schedule cell. */
+export function buildPrnColumnMajorSharedOrderDocument(){
+  const document=buildPrnSharedOrderDocument(),page=document.pages[0],body=page.textItems.filter(item=>item.y>=150);
+  page.textItems=[...page.textItems.filter(item=>item.y<150),...body.filter(item=>item.x<500),...body.filter(item=>item.x===500),...body.filter(item=>item.x===645),...body.filter(item=>item.x===765)];
   return refreshPrnDocument(document);
 }
 
