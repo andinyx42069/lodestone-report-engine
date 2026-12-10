@@ -24,7 +24,7 @@
   },
   "pdfReaderPdfJs": "6.5.438",
   "licenseStatus": "No engine license declaration was found in the accepted original tag. This export adds no engine license grant.",
-  "wrapperChanges": "Version 0.1.15 adds strict positioned Order Listing intake, recognized missing-summary diagnostics and authored regressions. PDF reader 0.1.1 adds Orders-only source drawing evidence while retaining the ordinary geometry API. PRN/Behavior parser source, clinical rules, PDF.js 6.5.438 and other dependencies remain unchanged.",
+  "wrapperChanges": "Version 0.1.15 adds strict positioned Order Listing intake, recognized missing-summary diagnostics and authored regressions. PDF reader 0.1.1 adds Orders-only source drawing evidence while retaining the ordinary geometry API. PRN/Behavior parser source, clinical rules, PDF.js 6.5.438 and other dependencies remain unchanged. The Orders reader awaits font dependency callbacks with abort-safe cleanup.",
   "upstreamFiles": [
     {
       "path": "packages/pdf-reader/src/browser.ts",
@@ -363,8 +363,8 @@
         "origin": "git:68c9e8a1b7e3c952be5cb62e75c618e2b7424f9b:packages/pdf-reader/src/index.ts"
       },
       "current": {
-        "bytes": 23151,
-        "sha256": "87ddb6960a60b47b35b38bddcae1fc4d4034b58e07df15672e6472dea67eb2fc"
+        "bytes": 23491,
+        "sha256": "492ccbfebf70327f7ac21a4a01bd17535d7cde94cd7d6f9d21bbdc3168d0112f"
       }
     },
     {
@@ -388,7 +388,8 @@
     "packages/report-engine/src/parse/index.ts",
     "packages/report-engine/src/parse/orderGeometry.ts",
     "packages/pdf-reader/src/index.ts",
-    "packages/pdf-reader/src/orderDrawingText.ts"
+    "packages/pdf-reader/src/orderDrawingText.ts",
+    "packages/pdf-reader/src/orderFontDependency.ts"
   ],
   "retainedRecoveryPackage": {
     "name": "@andinyx42069/report-engine",

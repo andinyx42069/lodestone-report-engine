@@ -61,12 +61,16 @@
       "sha256": "8299996e9b8e9a7ac332c462b36d6502849713dd8014cf878207dbf4f2d2ddb5"
     },
     "packages/pdf-reader/src/index.ts": {
-      "bytes": 23151,
-      "sha256": "87ddb6960a60b47b35b38bddcae1fc4d4034b58e07df15672e6472dea67eb2fc"
+      "bytes": 23491,
+      "sha256": "492ccbfebf70327f7ac21a4a01bd17535d7cde94cd7d6f9d21bbdc3168d0112f"
     },
     "packages/pdf-reader/src/orderDrawingText.ts": {
       "bytes": 10374,
       "sha256": "81e056011990f26583992ded2fdeea783a27feb4a85644a65abf740d40bd2d00"
+    },
+    "packages/pdf-reader/src/orderFontDependency.ts": {
+      "bytes": 1467,
+      "sha256": "0d45b5b2684cca37d0ff3c7d7eb961f811fcc8ae37d2d8e55a2b755fb62de0fc"
     },
     "packages/pdf-reader/src/pdfjsDistLegacy.d.ts": {
       "bytes": 371,
@@ -87,6 +91,10 @@
     "packages/pdf-reader/test/run-order-drawing-text.mjs": {
       "bytes": 13600,
       "sha256": "54723e78ed921f2ebf987aa1fd3b8a59aa8c6fa8e75ae2ab2eff8148901afa34"
+    },
+    "packages/pdf-reader/test/run-order-font-dependency.mjs": {
+      "bytes": 5298,
+      "sha256": "10f3c72fb16f73d98644c3ad17c30a70fdecaa9a992c03f371eeaf6150aa0f7e"
     },
     "packages/pdf-reader/tsconfig.json": {
       "bytes": 277,
@@ -285,8 +293,8 @@
       "sha256": "d661ccfd618ab5b7d81500ccff602736def03faa23af134b79d14743b45885f9"
     },
     "PROVENANCE.json": {
-      "bytes": 19575,
-      "sha256": "c2e0a8cfb340216d6f6778a4995f114e38863f72126cdabf2d7ccded8c8992a3"
+      "bytes": 19705,
+      "sha256": "1b188e0aa95be544316fe8b8acc059e242a0b98e2419df2dcafc541407b323a4"
     },
     "README.md": {
       "bytes": 3565,

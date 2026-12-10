@@ -1,6 +1,7 @@
 /// <reference path="./pdfjsDistLegacy.d.ts" />
 
 import { extractOrderDrawingText, type OrderDrawingFont } from './orderDrawingText.js';
+import { awaitOrderFontDependency, type OrderFontObjectPool } from './orderFontDependency.js';
 
 import {
   getDocument,
@@ -145,10 +146,13 @@ async function extractBehaviorPdfGeometryInternal(
           const args = operatorList.argsArray[index];
           if (operatorList.fnArray[index] !== OPS.setFont || !Array.isArray(args) || typeof args[0] !== 'string') continue;
           try {
-            const font = (page as unknown as { commonObjs: { get(ref: string): unknown } }).commonObjs.get(args[0]) as { fontMatrix?: unknown; vertical?: boolean; isType3Font?: boolean };
+            const font = await awaitOrderFontDependency((page as unknown as { commonObjs: OrderFontObjectPool }).commonObjs, args[0], options.signal) as { fontMatrix?: unknown; vertical?: boolean; isType3Font?: boolean };
+            throwIfAborted(options.signal);
             const fontMatrix = font?.fontMatrix ?? [0.001, 0, 0, 0.001, 0, 0];
             if (font && isNumberSequence(fontMatrix)) fonts.set(args[0], { fontMatrix: Array.from(fontMatrix), vertical: font.vertical, isType3Font: font.isType3Font });
-          } catch {
+          } catch (error) {
+            if (error && typeof error === 'object' && 'name' in error && error.name === 'AbortError') throw error;
+            throwIfAborted(options.signal);
             // Unavailable fonts remain absent; the pure extractor returns a
             // fixed unsupported-source diagnostic without exposing font data.
           }
