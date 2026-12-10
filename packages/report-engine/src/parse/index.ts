@@ -54,6 +54,7 @@ export {
   ORDERS_RECOGNITION,
 } from './orders.js';
 export type { OrderListingRow } from './orders.js';
+export * from './orderGeometry.js';
 export {
   DEFAULT_SHIFT_SUMMARY_CONFIG,
   cleanShiftLocationLabel,

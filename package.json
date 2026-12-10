@@ -1,10 +1,15 @@
 {
   "name": "lodestone-report-engine-source",
-  "version": "0.1.14",
+  "version": "0.1.15",
   "private": true,
   "type": "module",
-  "engines": { "node": ">=22.13.0" },
-  "workspaces": ["packages/report-engine", "packages/pdf-reader"],
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "workspaces": [
+    "packages/report-engine",
+    "packages/pdf-reader"
+  ],
   "scripts": {
     "build": "npm run build:engine && npm run build:pdf-reader",
     "build:engine": "npm --workspace @andinyx42069/report-engine run build",

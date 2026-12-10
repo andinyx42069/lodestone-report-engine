@@ -1,6 +1,6 @@
 {
   "formatVersion": 1,
-  "engineVersion": "0.1.14",
+  "engineVersion": "0.1.15",
   "scope": "engine-and-pdf-reader-only",
   "privateGitHistoryIncluded": false,
   "files": {
@@ -32,6 +32,10 @@
       "bytes": 887,
       "sha256": "04099ac0de04fcbcc82b48609725d0d172ba17c50ba9c95e0ad729cfbbf0b057"
     },
+    "docs/ORDER-GEOMETRY.md": {
+      "bytes": 7822,
+      "sha256": "1ec16ac86970073c749155295bee6d3798f0bee875092987f249658b591d08ae"
+    },
     "docs/PRN-GEOMETRY.md": {
       "bytes": 9169,
       "sha256": "ab2f8376f8881904873d0c090425543ea94c33bfd9179f2dfa4132bda3d840ee"
@@ -41,24 +45,28 @@
       "sha256": "f1e1ca73d7f2e5405b28d6c2a4c99294e1a6b86c0d1f85bdf15df7f44404223d"
     },
     "package-lock.json": {
-      "bytes": 10137,
-      "sha256": "2466c0d3036ad2efaaa74391fd91bc3328e844dde1440bc4a37f10b39e7aa53c"
+      "bytes": 9816,
+      "sha256": "14a1c674535e83448b0a6e52ae313dcca1d831bf29e83f1df3f7e2a478942467"
     },
     "package.json": {
-      "bytes": 946,
-      "sha256": "50cb4635dca8126dfe7c1cd092a23e2129dd1e9523311fd24908c54ed02dbfe0"
+      "bytes": 964,
+      "sha256": "adbe7bc55565808e7c836de8b37b1c32f8628c7a698766756e786798a188ce54"
     },
     "packages/pdf-reader/package.json": {
       "bytes": 810,
-      "sha256": "0c66090264a19401738d240ca702fb0b1a41d8694cda5f3a6c3f4ba7dba81436"
+      "sha256": "95d97d0f0c4945ebc0de094f62d8bade307921dacbe2491e4b5b795a2645d9de"
     },
     "packages/pdf-reader/src/browser.ts": {
       "bytes": 626,
       "sha256": "8299996e9b8e9a7ac332c462b36d6502849713dd8014cf878207dbf4f2d2ddb5"
     },
     "packages/pdf-reader/src/index.ts": {
-      "bytes": 21357,
-      "sha256": "5555e044ab919b106b7f6a4fd00b040e9a910f115a4883383ff90ed0ad415784"
+      "bytes": 23151,
+      "sha256": "87ddb6960a60b47b35b38bddcae1fc4d4034b58e07df15672e6472dea67eb2fc"
+    },
+    "packages/pdf-reader/src/orderDrawingText.ts": {
+      "bytes": 10374,
+      "sha256": "81e056011990f26583992ded2fdeea783a27feb4a85644a65abf740d40bd2d00"
     },
     "packages/pdf-reader/src/pdfjsDistLegacy.d.ts": {
       "bytes": 371,
@@ -76,21 +84,25 @@
       "bytes": 1155,
       "sha256": "73175c847314ca3a84096dadcdeb992c4a16d85d9e3cd20db76de0935561d126"
     },
+    "packages/pdf-reader/test/run-order-drawing-text.mjs": {
+      "bytes": 13600,
+      "sha256": "54723e78ed921f2ebf987aa1fd3b8a59aa8c6fa8e75ae2ab2eff8148901afa34"
+    },
     "packages/pdf-reader/tsconfig.json": {
       "bytes": 277,
       "sha256": "d661ccfd618ab5b7d81500ccff602736def03faa23af134b79d14743b45885f9"
     },
     "packages/report-engine/package.json": {
       "bytes": 958,
-      "sha256": "03e6be492c1137f160ebc0ea5f99185c00461feae87839e0d80ef6500375e017"
+      "sha256": "dc417580359d00756b2aeb95a5de9efc31d6ecf1a526708992ff70040566d565"
     },
     "packages/report-engine/src/data/psychotropics.ts": {
       "bytes": 5430,
       "sha256": "7c3aa1517da8c84829d84c1892b30bcd66e6039871890a4bd3ce149aa58b8f33"
     },
     "packages/report-engine/src/index.ts": {
-      "bytes": 3818,
-      "sha256": "aca0ef0a561fd4db10184bb8b553158061aa896c6e6fe522f465fe5457920be3"
+      "bytes": 3860,
+      "sha256": "3d3b73e82e70ffaf0cd2e9926e3f1eacfd787c6b9c1beaec4671b94d9c14d834"
     },
     "packages/report-engine/src/parse/assessmentHistory.ts": {
       "bytes": 15767,
@@ -133,8 +145,8 @@
       "sha256": "2136a2b1cc545fccef6df8b648c1d981a82dcc6ea6e93a408825726f88125968"
     },
     "packages/report-engine/src/parse/index.ts": {
-      "bytes": 5623,
-      "sha256": "6d98d17ea89d83c491bae799105b49b6f7abbc948de16dbd63891f5bd60c7931"
+      "bytes": 5660,
+      "sha256": "444dea8a12f1a02c1d608dde32bd1ae803957c3d8a887530cac8235a7b98ebde"
     },
     "packages/report-engine/src/parse/infection.ts": {
       "bytes": 52073,
@@ -147,6 +159,10 @@
     "packages/report-engine/src/parse/nutrition.ts": {
       "bytes": 44888,
       "sha256": "876175961c2b6c26333bcfdde181623fdcf76e71971210bb3588aa1928ac9c6d"
+    },
+    "packages/report-engine/src/parse/orderGeometry.ts": {
+      "bytes": 25296,
+      "sha256": "c62897b8e672329f18e4989bf01d8d1d554b7f154f2c92c0df5229cb4a9ec06b"
     },
     "packages/report-engine/src/parse/orders.ts": {
       "bytes": 22270,
@@ -236,6 +252,14 @@
       "bytes": 1677,
       "sha256": "b06d273ced4c914bb422129b2504266c2ba453ac77e0d502dab5a3afc6c1de47"
     },
+    "packages/report-engine/test/run-order-v15-geometry.mjs": {
+      "bytes": 13142,
+      "sha256": "bc42785bd127092c97cbd607e05702e83ccf7bef15cff9dfd66bed709b19fff4"
+    },
+    "packages/report-engine/test/run-order-v15-pdf.mjs": {
+      "bytes": 6152,
+      "sha256": "949d776b8dda2c8bd167d8073715f4c9632670516bb58dd6c561a4541b4d50a0"
+    },
     "packages/report-engine/test/run-prn-v14-geometry.mjs": {
       "bytes": 53055,
       "sha256": "7e3e244692098a03f3ca557fe0febe1d5f88c078899622076d78c72ca6aa0bb9"
@@ -248,6 +272,10 @@
       "bytes": 8581,
       "sha256": "5075ad46b4a90618e421b5dbdc71d2a84e35fd446f026455c852a74562e6cd15"
     },
+    "packages/report-engine/test/synthetic-orders-v15.mjs": {
+      "bytes": 13477,
+      "sha256": "ab7208409eb0bed1341c81540fa2c4f7fbb4e7dd2868677d49ed79ff484b4458"
+    },
     "packages/report-engine/test/synthetic-prn-v14.mjs": {
       "bytes": 16587,
       "sha256": "7e0a9a46cacbe8b3494c7da2085599b405e40475196381a159d7c1a9691f7c7f"
@@ -257,16 +285,16 @@
       "sha256": "d661ccfd618ab5b7d81500ccff602736def03faa23af134b79d14743b45885f9"
     },
     "PROVENANCE.json": {
-      "bytes": 18202,
-      "sha256": "d1b3ef2207969b2fdbeb6b88caaf369f541fe796134b93fff66737ace994e6c2"
+      "bytes": 19575,
+      "sha256": "c2e0a8cfb340216d6f6778a4995f114e38863f72126cdabf2d7ccded8c8992a3"
     },
     "README.md": {
-      "bytes": 3174,
-      "sha256": "2598832defca5b84bb8671eb81dfbc5ea4d874d09d93fef88a577e0c9a360cc4"
+      "bytes": 3565,
+      "sha256": "e336de4da6aefcf677ec0e1089ac1841627ca242fd768809d3756fbd9b409276"
     },
     "releases/report-engine-artifacts.json": {
-      "bytes": 496,
-      "sha256": "f70fb16b95c45faa1a0181c36b796eb92b6c41f79578ac8b0cf04b7756b3bfc0"
+      "bytes": 732,
+      "sha256": "20940865ab52f793d55981963da40cbdb34143d0925fb62691d6d38f839fe8b2"
     },
     "releases/report-engine/andinyx42069-report-engine-0.1.13.tgz": {
       "bytes": 111528,
@@ -275,6 +303,10 @@
     "releases/report-engine/andinyx42069-report-engine-0.1.14.tgz": {
       "bytes": 123466,
       "sha256": "6b68190b1ca6f787dc99b362022e12b5328d4d0c337c97a0bea93a652a5d666d"
+    },
+    "releases/report-engine/andinyx42069-report-engine-0.1.15.tgz": {
+      "bytes": 130412,
+      "sha256": "f7f08b396048a404f444b1328da4c3e0b6f71f63d2ac389e4ee14ca1e94f8c5f"
     },
     "scripts/check-engine-boundary.mjs": {
       "bytes": 1056,

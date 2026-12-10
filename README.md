@@ -1,4 +1,4 @@
-# Lodestone Report Engine 0.1.14
+# Lodestone Report Engine 0.1.15
 
 This source snapshot contains the report engine and its PDF reader. It contains
 no application shell, hosting configuration, authentication system, saved data,
@@ -32,11 +32,15 @@ repository. `PROVENANCE.json` and `SOURCE-MANIFEST.json` identify the export.
 The original repository and tag are unchanged. Version 0.1.14 adds a strict
 positioned PRN document resolver; the legacy text parser and labelled metadata
 contracts remain intact. See [the PRN geometry contract](docs/PRN-GEOMETRY.md).
+Version 0.1.15 adds positioned PCC Order Listing intake and a specific diagnostic
+for exports that omit Order Summary. PDF reader 0.1.1 adds optional Orders drawing
+evidence so adjacent source columns remain distinct. PDF.js remains 6.5.438 and
+the ordinary reader API is retained. See [the Orders geometry contract](docs/ORDER-GEOMETRY.md).
 
 This engine-only history starts at a clean 0.1.13 root; original private
 ancestors are excluded. Its repository is
 `andinyx42069/lodestone-report-engine` and its snapshot tag is
-`report-engine-v0.1.14`. A clean root gives the snapshot different Git identities
+`report-engine-v0.1.15`. A clean root gives the snapshot different Git identities
 from the original tag. The external release record identifies the actual public
 commit and annotated tag objects.
 
@@ -47,13 +51,14 @@ The retained unchanged 0.1.13 recovery file is
 - SHA256 `01ba0902b1f6fcc7234db126ec57befdb741d80ad11f1ddf0c44d4a0b56f812d`
 - 55 package members
 
-The corresponding 0.1.14 recovery file is
-`releases/report-engine/andinyx42069-report-engine-0.1.14.tgz`.
-`releases/report-engine-artifacts.json` pins both archives. Verification compares
-a fresh 0.1.14 package byte for byte with its recovery file and scans every
+The corresponding 0.1.15 recovery file is
+`releases/report-engine/andinyx42069-report-engine-0.1.15.tgz`.
+`releases/report-engine-artifacts.json` pins all retained archives, including the
+unchanged 0.1.14 package. Verification compares
+a fresh 0.1.15 package byte for byte with its recovery file and scans every
 retained archive member through the source privacy policy.
 
-The 0.1.14 package points to the engine-only public repository. The immutable
+The current package points to the engine-only public repository. The immutable
 0.1.13 archive retains its original private repository URL. Legacy
 private-test script entries remain; those private corpus commands are not supplied or
 run by this snapshot. The supported command is the root verification gate.

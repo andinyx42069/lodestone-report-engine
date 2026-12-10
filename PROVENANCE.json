@@ -1,6 +1,6 @@
 {
   "formatVersion": 1,
-  "engineVersion": "0.1.14",
+  "engineVersion": "0.1.15",
   "scope": [
     "packages/report-engine",
     "packages/pdf-reader"
@@ -13,36 +13,24 @@
   "privateGitAncestorsIncluded": false,
   "package": {
     "name": "@andinyx42069/report-engine",
-    "version": "0.1.14",
-    "recoveryFile": "releases/report-engine/andinyx42069-report-engine-0.1.14.tgz",
-    "bytes": 123466,
-    "sha256": "6b68190b1ca6f787dc99b362022e12b5328d4d0c337c97a0bea93a652a5d666d",
-    "members": 57,
+    "version": "0.1.15",
+    "recoveryFile": "releases/report-engine/andinyx42069-report-engine-0.1.15.tgz",
+    "bytes": 130412,
+    "sha256": "f7f08b396048a404f444b1328da4c3e0b6f71f63d2ac389e4ee14ca1e94f8c5f",
+    "members": 59,
     "originalPackageMetadataPreserved": false,
-    "packageMetadataDelta": "Version advances to 0.1.14 and repository URL points to the engine-only public source. Registry/access policy and other metadata are unchanged.",
+    "packageMetadataDelta": "Version advances to 0.1.15. The engine-only public repository, registry/access policy and other package metadata are unchanged.",
     "registryPublication": "Pending at source-snapshot preparation; verification does not publish a registry package. Consult the external release record."
   },
   "pdfReaderPdfJs": "6.5.438",
   "licenseStatus": "No engine license declaration was found in the accepted original tag. This export adds no engine license grant.",
-  "wrapperChanges": "Version 0.1.14 adds strict PRN document resolution and synthetic regressions, retains the unchanged PDF reader/dependencies, and scans every pinned recovery archive member. Other engine parser and clinical source is unchanged.",
+  "wrapperChanges": "Version 0.1.15 adds strict positioned Order Listing intake, recognized missing-summary diagnostics and authored regressions. PDF reader 0.1.1 adds Orders-only source drawing evidence while retaining the ordinary geometry API. PRN/Behavior parser source, clinical rules, PDF.js 6.5.438 and other dependencies remain unchanged.",
   "upstreamFiles": [
-    {
-      "path": "packages/pdf-reader/package.json",
-      "bytes": 810,
-      "sha256": "0c66090264a19401738d240ca702fb0b1a41d8694cda5f3a6c3f4ba7dba81436",
-      "origin": "git:68c9e8a1b7e3c952be5cb62e75c618e2b7424f9b:packages/pdf-reader/package.json"
-    },
     {
       "path": "packages/pdf-reader/src/browser.ts",
       "bytes": 626,
       "sha256": "8299996e9b8e9a7ac332c462b36d6502849713dd8014cf878207dbf4f2d2ddb5",
       "origin": "git:68c9e8a1b7e3c952be5cb62e75c618e2b7424f9b:packages/pdf-reader/src/browser.ts"
-    },
-    {
-      "path": "packages/pdf-reader/src/index.ts",
-      "bytes": 21357,
-      "sha256": "5555e044ab919b106b7f6a4fd00b040e9a910f115a4883383ff90ed0ad415784",
-      "origin": "git:68c9e8a1b7e3c952be5cb62e75c618e2b7424f9b:packages/pdf-reader/src/index.ts"
     },
     {
       "path": "packages/pdf-reader/src/pdfjsDistLegacy.d.ts",
@@ -139,12 +127,6 @@
       "bytes": 25234,
       "sha256": "2136a2b1cc545fccef6df8b648c1d981a82dcc6ea6e93a408825726f88125968",
       "origin": "git:68c9e8a1b7e3c952be5cb62e75c618e2b7424f9b:packages/report-engine/src/parse/incidents.ts"
-    },
-    {
-      "path": "packages/report-engine/src/parse/index.ts",
-      "bytes": 5623,
-      "sha256": "6d98d17ea89d83c491bae799105b49b6f7abbc948de16dbd63891f5bd60c7931",
-      "origin": "git:68c9e8a1b7e3c952be5cb62e75c618e2b7424f9b:packages/report-engine/src/parse/index.ts"
     },
     {
       "path": "packages/report-engine/src/parse/infection.ts",
@@ -316,7 +298,7 @@
     }
   ],
   "publicRepository": "https://github.com/andinyx42069/lodestone-report-engine",
-  "snapshotTag": "report-engine-v0.1.14",
+  "snapshotTag": "report-engine-v0.1.15",
   "snapshotIdentity": "Engine-only history extends the clean 0.1.13 root. Original private ancestors are excluded; actual release commit and annotated tag objects belong in the external release record.",
   "cleanSnapshotBaselineCommit": "91445dcad3e1b49c18c487149d736c46de666d17",
   "modifiedUpstreamFiles": [
@@ -330,7 +312,7 @@
       },
       "current": {
         "bytes": 958,
-        "sha256": "03e6be492c1137f160ebc0ea5f99185c00461feae87839e0d80ef6500375e017"
+        "sha256": "dc417580359d00756b2aeb95a5de9efc31d6ecf1a526708992ff70040566d565"
       }
     },
     {
@@ -342,8 +324,8 @@
         "origin": "git:68c9e8a1b7e3c952be5cb62e75c618e2b7424f9b:packages/report-engine/src/index.ts"
       },
       "current": {
-        "bytes": 3818,
-        "sha256": "aca0ef0a561fd4db10184bb8b553158061aa896c6e6fe522f465fe5457920be3"
+        "bytes": 3860,
+        "sha256": "3d3b73e82e70ffaf0cd2e9926e3f1eacfd787c6b9c1beaec4671b94d9c14d834"
       }
     },
     {
@@ -358,12 +340,55 @@
         "bytes": 11216,
         "sha256": "8cbad929d5db4995671c953963eef527ae6194b1da9297ea8391af37ff289f33"
       }
+    },
+    {
+      "path": "packages/pdf-reader/package.json",
+      "baseline": {
+        "path": "packages/pdf-reader/package.json",
+        "bytes": 810,
+        "sha256": "0c66090264a19401738d240ca702fb0b1a41d8694cda5f3a6c3f4ba7dba81436",
+        "origin": "git:68c9e8a1b7e3c952be5cb62e75c618e2b7424f9b:packages/pdf-reader/package.json"
+      },
+      "current": {
+        "bytes": 810,
+        "sha256": "95d97d0f0c4945ebc0de094f62d8bade307921dacbe2491e4b5b795a2645d9de"
+      }
+    },
+    {
+      "path": "packages/pdf-reader/src/index.ts",
+      "baseline": {
+        "path": "packages/pdf-reader/src/index.ts",
+        "bytes": 21357,
+        "sha256": "5555e044ab919b106b7f6a4fd00b040e9a910f115a4883383ff90ed0ad415784",
+        "origin": "git:68c9e8a1b7e3c952be5cb62e75c618e2b7424f9b:packages/pdf-reader/src/index.ts"
+      },
+      "current": {
+        "bytes": 23151,
+        "sha256": "87ddb6960a60b47b35b38bddcae1fc4d4034b58e07df15672e6472dea67eb2fc"
+      }
+    },
+    {
+      "path": "packages/report-engine/src/parse/index.ts",
+      "baseline": {
+        "path": "packages/report-engine/src/parse/index.ts",
+        "bytes": 5623,
+        "sha256": "6d98d17ea89d83c491bae799105b49b6f7abbc948de16dbd63891f5bd60c7931",
+        "origin": "git:68c9e8a1b7e3c952be5cb62e75c618e2b7424f9b:packages/report-engine/src/parse/index.ts"
+      },
+      "current": {
+        "bytes": 5660,
+        "sha256": "444dea8a12f1a02c1d608dde32bd1ae803957c3d8a887530cac8235a7b98ebde"
+      }
     }
   ],
   "sourceChanges": [
     "packages/report-engine/src/parse/prnGeometry.ts",
     "packages/report-engine/src/parse/prnMedicationAudit.ts",
-    "packages/report-engine/src/index.ts"
+    "packages/report-engine/src/index.ts",
+    "packages/report-engine/src/parse/index.ts",
+    "packages/report-engine/src/parse/orderGeometry.ts",
+    "packages/pdf-reader/src/index.ts",
+    "packages/pdf-reader/src/orderDrawingText.ts"
   ],
   "retainedRecoveryPackage": {
     "name": "@andinyx42069/report-engine",
@@ -374,5 +399,15 @@
     "members": 55,
     "originalPackageMetadataPreserved": true,
     "registryPublication": "not completed"
+  },
+  "pdfReaderVersion": "0.1.1",
+  "previousSnapshot": {
+    "version": "0.1.14",
+    "commit": "e756482990c12de76701b4d5639208f18315090b",
+    "annotatedTagObject": "b9d2d51f809535580f6acf7a3f986253c495a12e",
+    "recoveryFile": "releases/report-engine/andinyx42069-report-engine-0.1.14.tgz",
+    "bytes": 123466,
+    "sha256": "6b68190b1ca6f787dc99b362022e12b5328d4d0c337c97a0bea93a652a5d666d",
+    "members": 57
   }
 }

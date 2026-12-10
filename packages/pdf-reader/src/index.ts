@@ -1,5 +1,7 @@
 /// <reference path="./pdfjsDistLegacy.d.ts" />
 
+import { extractOrderDrawingText, type OrderDrawingFont } from './orderDrawingText.js';
+
 import {
   getDocument,
   OPS,
@@ -13,6 +15,8 @@ import {
 import type {
   BehaviorPdfGeometryDocument,
   BehaviorPdfGeometryPage,
+  OrderListingPdfGeometryDocument,
+  OrderListingPdfGeometryPage,
   PdfGeometryImagePlacement,
   PdfGeometrySegment,
   PdfMatrix,
@@ -77,11 +81,21 @@ export async function extractBehaviorPdfGeometry(
   return withoutPrivatePdfConsole(() => extractBehaviorPdfGeometryInternal(input, fileName, options));
 }
 
+/** Orders-only drawing evidence; ordinary text and geometry stay unchanged. */
+export async function extractOrderListingPdfGeometry(
+  input: PdfInput,
+  fileName?: string,
+  options: PdfReadOptions = {},
+): Promise<OrderListingPdfGeometryDocument> {
+  return withoutPrivatePdfConsole(() => extractBehaviorPdfGeometryInternal(input, fileName, options, true));
+}
+
 async function extractBehaviorPdfGeometryInternal(
   input: PdfInput,
   fileName: string | undefined,
   options: PdfReadOptions,
-): Promise<BehaviorPdfGeometryDocument> {
+  includeOrderDrawingText = false,
+): Promise<OrderListingPdfGeometryDocument> {
   const bytes = await readPdfBytes(input, options.signal);
   if (!hasPdfHeader(bytes)) throw new Error('The selected file does not have a PDF header.');
   throwIfAborted(options.signal);
@@ -100,7 +114,7 @@ async function extractBehaviorPdfGeometryInternal(
   } as Parameters<typeof getDocument>[0] & { isEvalSupported: boolean });
   const abort = (): void => { void loadingTask.destroy().catch(() => undefined); };
   options.signal?.addEventListener('abort', abort, { once: true });
-  const pages: BehaviorPdfGeometryPage[] = [];
+  const pages: OrderListingPdfGeometryPage[] = [];
   const pageText: string[] = [];
 
   try {
@@ -116,7 +130,7 @@ async function extractBehaviorPdfGeometryInternal(
         .map((item, index) => normalizeTextItem(item, pageNumber, index, viewportMatrix));
       const operatorList = await page.getOperatorList() as PdfOperatorList;
       const graphics = extractGraphics(operatorList, viewportMatrix, pageNumber);
-      pages.push({
+      const geometryPage: OrderListingPdfGeometryPage = {
         pageNumber,
         width: roundCoordinate(viewport.width),
         height: roundCoordinate(viewport.height),
@@ -124,7 +138,24 @@ async function extractBehaviorPdfGeometryInternal(
         textItems,
         segments: graphics.segments,
         images: graphics.images,
-      });
+      };
+      if (includeOrderDrawingText) {
+        const fonts = new Map<string, OrderDrawingFont>();
+        for (let index = 0; index < operatorList.fnArray.length; index += 1) {
+          const args = operatorList.argsArray[index];
+          if (operatorList.fnArray[index] !== OPS.setFont || !Array.isArray(args) || typeof args[0] !== 'string') continue;
+          try {
+            const font = (page as unknown as { commonObjs: { get(ref: string): unknown } }).commonObjs.get(args[0]) as { fontMatrix?: unknown; vertical?: boolean; isType3Font?: boolean };
+            const fontMatrix = font?.fontMatrix ?? [0.001, 0, 0, 0.001, 0, 0];
+            if (font && isNumberSequence(fontMatrix)) fonts.set(args[0], { fontMatrix: Array.from(fontMatrix), vertical: font.vertical, isType3Font: font.isType3Font });
+          } catch {
+            // Unavailable fonts remain absent; the pure extractor returns a
+            // fixed unsupported-source diagnostic without exposing font data.
+          }
+        }
+        geometryPage.orderDrawingText = extractOrderDrawingText({ operatorList, viewportMatrix, pageNumber, fonts, referenceTextItems: textItems });
+      }
+      pages.push(geometryPage);
       pageText.push(textItems.map((item) => item.text).filter(Boolean).join('\n'));
     }
   } finally {
