@@ -1,6 +1,6 @@
 {
   "formatVersion": 1,
-  "engineVersion": "0.1.16",
+  "engineVersion": "0.1.17",
   "scope": [
     "packages/report-engine",
     "packages/pdf-reader"
@@ -13,18 +13,18 @@
   "privateGitAncestorsIncluded": false,
   "package": {
     "name": "@andinyx42069/report-engine",
-    "version": "0.1.16",
-    "recoveryFile": "releases/report-engine/andinyx42069-report-engine-0.1.16.tgz",
-    "bytes": 139114,
-    "sha256": "39c53b892f8d02a6d0f310863b49eab6180130d40f81ffcad15c10d825e1a6de",
+    "version": "0.1.17",
+    "recoveryFile": "releases/report-engine/andinyx42069-report-engine-0.1.17.tgz",
+    "bytes": 139822,
+    "sha256": "75ec71d228ed6182d50bb2e5544df2d3d94614132221445e2e145af6e544913a",
     "members": 59,
     "originalPackageMetadataPreserved": false,
-    "packageMetadataDelta": "Version advances to 0.1.16. Repository, registry/access policy and other package metadata remain unchanged.",
+    "packageMetadataDelta": "Version advances to 0.1.17. Repository, registry/access policy and other package metadata remain unchanged.",
     "registryPublication": "Pending at source-snapshot preparation; verification does not publish a registry package. Consult the external release record."
   },
   "pdfReaderPdfJs": "6.5.438",
   "licenseStatus": "No engine license declaration was found in the accepted original tag. This export adds no engine license grant.",
-  "wrapperChanges": "Version 0.1.16 separates printed Facility Code and Number and preserves optional source-owned PCC order IDs. The external release record and authored geometry contracts document compatibility changes, accepted input checks and remaining unsupported inputs. The Behavior parser, clinical terminology and PDF.js 6.5.438 remain unchanged.",
+  "wrapperChanges": "Version 0.1.17 requires medication strength and Pharmacy classification when Order Category is present; matches the first printed drug name; and adds the specifically requested indication-sensitive mood stabilizer and hydroxyzine rules and other psychotropic Nuedexta classification. Source-cell geometry, Behavior parsing, PRN observation schema, PDF reader 0.1.1 and PDF.js 6.5.438 remain unchanged.",
   "upstreamFiles": [
     {
       "path": "packages/pdf-reader/src/browser.ts",
@@ -61,12 +61,6 @@
       "bytes": 277,
       "sha256": "d661ccfd618ab5b7d81500ccff602736def03faa23af134b79d14743b45885f9",
       "origin": "git:68c9e8a1b7e3c952be5cb62e75c618e2b7424f9b:packages/pdf-reader/tsconfig.json"
-    },
-    {
-      "path": "packages/report-engine/src/data/psychotropics.ts",
-      "bytes": 5430,
-      "sha256": "7c3aa1517da8c84829d84c1892b30bcd66e6039871890a4bd3ce149aa58b8f33",
-      "origin": "git:68c9e8a1b7e3c952be5cb62e75c618e2b7424f9b:packages/report-engine/src/data/psychotropics.ts"
     },
     {
       "path": "packages/report-engine/src/parse/assessmentHistory.ts",
@@ -213,12 +207,6 @@
       "origin": "git:68c9e8a1b7e3c952be5cb62e75c618e2b7424f9b:packages/report-engine/test/run-behavior-v1-locations.mjs"
     },
     {
-      "path": "packages/report-engine/test/run-behavior-v1-medications.mjs",
-      "bytes": 5234,
-      "sha256": "2b86acf182dd3f112d032f052a1ed5e503c83119edd043d84445c5720c407b91",
-      "origin": "git:68c9e8a1b7e3c952be5cb62e75c618e2b7424f9b:packages/report-engine/test/run-behavior-v1-medications.mjs"
-    },
-    {
       "path": "packages/report-engine/test/run-behavior-v1-metadata-pages.mjs",
       "bytes": 6258,
       "sha256": "28cdeede33274d63287cb7f51c36f97fa351b1ac84ae45302922e17655629768",
@@ -286,7 +274,7 @@
     }
   ],
   "publicRepository": "https://github.com/andinyx42069/lodestone-report-engine",
-  "snapshotTag": "report-engine-v0.1.16",
+  "snapshotTag": "report-engine-v0.1.17",
   "snapshotIdentity": "Engine-only history extends the clean 0.1.13 root. Original private ancestors are excluded; actual release commit and annotated tag objects belong in the external release record.",
   "cleanSnapshotBaselineCommit": "91445dcad3e1b49c18c487149d736c46de666d17",
   "modifiedUpstreamFiles": [
@@ -300,7 +288,7 @@
       },
       "current": {
         "bytes": 958,
-        "sha256": "ee25038813ca4f90779232acb4dc4992e8af06274d6e149a61fd11fb96334c45"
+        "sha256": "55edad6e9568bc35e7b73133df113802f96fc55ac186295b75b010d46823df1a"
       }
     },
     {
@@ -377,8 +365,8 @@
         "origin": "git:68c9e8a1b7e3c952be5cb62e75c618e2b7424f9b:packages/report-engine/src/parse/orders.ts"
       },
       "current": {
-        "bytes": 22371,
-        "sha256": "3c9d85cef0cfd185a11e6c8880b768c6cea8e2ddd2f49675a97942aa72adc925"
+        "bytes": 22659,
+        "sha256": "9ed720f22db2eaa0559fb8024070d8d014b60afeaa12745fb19c24f336db43e3"
       }
     },
     {
@@ -393,6 +381,32 @@
         "bytes": 6397,
         "sha256": "1c002c4c684c8a4a5ae47f733c716ae54d00d9db2ad4d4a7ecfa8d12c4201437"
       }
+    },
+    {
+      "path": "packages/report-engine/src/data/psychotropics.ts",
+      "baseline": {
+        "path": "packages/report-engine/src/data/psychotropics.ts",
+        "bytes": 5430,
+        "sha256": "7c3aa1517da8c84829d84c1892b30bcd66e6039871890a4bd3ce149aa58b8f33",
+        "origin": "git:68c9e8a1b7e3c952be5cb62e75c618e2b7424f9b:packages/report-engine/src/data/psychotropics.ts"
+      },
+      "current": {
+        "bytes": 6834,
+        "sha256": "8ca147a3050ee4435f05f0812c7c7b8c3ee8c108485e0c39dff154344ad71562"
+      }
+    },
+    {
+      "path": "packages/report-engine/test/run-behavior-v1-medications.mjs",
+      "baseline": {
+        "path": "packages/report-engine/test/run-behavior-v1-medications.mjs",
+        "bytes": 5234,
+        "sha256": "2b86acf182dd3f112d032f052a1ed5e503c83119edd043d84445c5720c407b91",
+        "origin": "git:68c9e8a1b7e3c952be5cb62e75c618e2b7424f9b:packages/report-engine/test/run-behavior-v1-medications.mjs"
+      },
+      "current": {
+        "bytes": 5280,
+        "sha256": "ebf90958e8974d2ecd15cef2119f451e0584e02c7514dbe9f78231bdac4a6e4a"
+      }
     }
   ],
   "sourceChanges": [
@@ -405,7 +419,8 @@
     "packages/pdf-reader/src/orderDrawingText.ts",
     "packages/pdf-reader/src/orderFontDependency.ts",
     "packages/report-engine/src/parse/orders.ts",
-    "packages/report-engine/src/parse/reportMetadata.ts"
+    "packages/report-engine/src/parse/reportMetadata.ts",
+    "packages/report-engine/src/data/psychotropics.ts"
   ],
   "retainedRecoveryPackage": {
     "name": "@andinyx42069/report-engine",
@@ -419,12 +434,12 @@
   },
   "pdfReaderVersion": "0.1.1",
   "previousSnapshot": {
-    "version": "0.1.15",
-    "commit": "eeca28b7999d1d7bc0009caf9d84ec1cc516cfcf",
-    "annotatedTagObject": "6db3ff1570db48644731efa78779599f255c3fa2",
-    "recoveryFile": "releases/report-engine/andinyx42069-report-engine-0.1.15.tgz",
-    "bytes": 130412,
-    "sha256": "f7f08b396048a404f444b1328da4c3e0b6f71f63d2ac389e4ee14ca1e94f8c5f",
+    "version": "0.1.16",
+    "commit": "334f33bdb704365f8b9b8c031579002d88847879",
+    "annotatedTagObject": "43f0a364fec90cf93a8ec3ee800d97d5bd5bde88",
+    "recoveryFile": "releases/report-engine/andinyx42069-report-engine-0.1.16.tgz",
+    "bytes": 139114,
+    "sha256": "39c53b892f8d02a6d0f310863b49eab6180130d40f81ffcad15c10d825e1a6de",
     "members": 59
   }
 }

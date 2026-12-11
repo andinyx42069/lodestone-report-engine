@@ -6,7 +6,7 @@
  * routing, missing documentation, or ActionItem behavior.
  */
 
-import { parseMedicationDetails, classifyPsychotropic } from '../data/psychotropics.js';
+import { parseOrderMedicationDetails } from '../data/psychotropics.js';
 import type { MedicationDetails } from '../data/psychotropics.js';
 import { dataPointById } from '../schema/dataPointCatalog.js';
 import { pccProfile } from '../profiles/pcc.profile.js';
@@ -128,7 +128,9 @@ export function parseOrders(text: string): ParsedReport {
 }
 
 export function parseOrderListingRows(text: string): OrderListingRow[] {
-  return parseOrderListingSourceRows(text).map((row) => ({ ...row, ...parseMedicationDetails(row.orderSummary) }));
+  const { header } = parseCsv(text);
+  const categoryPresent = !hasOrderCsvHeaders(header) || header.some(column => COLUMNS.orderCategory.map(normalizeHeader).includes(normalizeHeader(column)));
+  return parseOrderListingSourceRows(text).map((row) => ({ ...row, ...parseOrderMedicationDetails(row.orderSummary, categoryPresent ? row.orderCategory : undefined) }));
 }
 
 /**
@@ -146,7 +148,8 @@ export function parseOrderListingStrict(text: string): OrderListingRow[] {
   if (sourceRowCount === 0 || sourceRows.length !== sourceRowCount) {
     throw new Error('The Order Listing could not be read completely. No orders were added.');
   }
-  return sourceRows.map((row) => ({ ...row, ...parseMedicationDetails(row.orderSummary) }));
+  const categoryPresent = !isCsv || csv.header.some(column => COLUMNS.orderCategory.map(normalizeHeader).includes(normalizeHeader(column)));
+  return sourceRows.map((row) => ({ ...row, ...parseOrderMedicationDetails(row.orderSummary, categoryPresent ? row.orderCategory : undefined) }));
 }
 
 function parseOrderListingSourceRows(text: string): OrderListingSourceRow[] {
@@ -269,7 +272,7 @@ function buildNeutralRowsForOrder(row: OrderListingRow): NeutralRow[] {
     return rows;
   }
 
-  if (isAntipsychoticOrder(normalizedSummary)) {
+  if (row.psychotropicClass === 'antipsychotic') {
     if (isNewOrderEventStatus(row.orderStatus)) {
       rows.push(buildNeutralRow({
         row,
@@ -497,10 +500,6 @@ function isAntibioticOrder(normalizedSummary: string): boolean {
     'trimethoprim',
     'metronidazole',
   ]);
-}
-
-function isAntipsychoticOrder(normalizedSummary: string): boolean {
-  return classifyPsychotropic(normalizedSummary) === 'antipsychotic';
 }
 
 function isOxygenOrder(normalizedSummary: string): boolean {

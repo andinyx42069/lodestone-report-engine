@@ -1,10 +1,11 @@
 /**
  * Name-based medication classification, shared by Orders and PRN Audit.
- * Source: CMS RAI Manual, N0415 (pharmacological class, not indication),
+ * Existing four-class names follow CMS RAI Manual N0415:
  * https://www.cms.gov/medicare/quality/nursing-home-improvement/resident-assessment-instrument-manual
  * Drug/brand names follow US FDA labels, https://dailymed.nlm.nih.gov/dailymed/.
  * This is a bounded recognition list, not an exhaustive drug database. Unknown
- * medications remain unclassified; a purpose such as sleep never changes class.
+ * medications remain unclassified. The additional Appendix PP psychotropic
+ * purpose rules below use only the indication printed after for / related to.
  * Existing antipsychotic names remain recognized. No dose is inferred.
  */
 export const PSYCHOTROPIC_DRUGS = {
@@ -38,6 +39,13 @@ export const PSYCHOTROPIC_DRUGS = {
     estazolam: ['prosom'], quazepam: ['doral'], ramelteon: ['rozerem'],
     suvorexant: ['belsomra'], lemborexant: ['dayvigo'], daridorexant: ['quviviq'],
   },
+  'mood stabilizer': {
+    lithium: [], divalproex: [], 'valproic acid': [], valproate: [],
+    carbamazepine: [], lamotrigine: [], oxcarbazepine: [],
+  },
+  'other psychotropic': {
+    'dextromethorphan-quinidine': ['nuedexta'],
+  },
 } as const;
 
 export type PsychotropicClass = keyof typeof PSYCHOTROPIC_DRUGS;
@@ -51,24 +59,37 @@ export interface MedicationDetails {
   isPrn: boolean;
 }
 
-function namedDrug(text: string): { name: string; key: string; className: PsychotropicClass; end: number } | undefined {
+type NamedDrug = { name: string; key: string; className: PsychotropicClass; start: number; end: number };
+function namedDrug(text: string): NamedDrug | undefined {
+  let first: NamedDrug | undefined;
   for (const [className, drugs] of Object.entries(PSYCHOTROPIC_DRUGS)) {
     for (const [generic, brands] of Object.entries(drugs)) {
       for (const name of [generic, ...brands]) {
-        const match = new RegExp(`\\b${name}\\b`, 'i').exec(text);
-        if (match) return { name: match[0], key: generic, className: className as PsychotropicClass, end: match.index + match[0].length };
+        const escaped = name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        const match = new RegExp(`\\b${escaped}\\b`, 'i').exec(text);
+        if (match && (!first || match.index < first.start)) {
+          first = { name: match[0], key: generic, className: className as PsychotropicClass, start: match.index, end: match.index + match[0].length };
+        }
       }
     }
   }
-  return undefined;
+  return first;
+}
+
+/** A bounded purpose is read only from a printed indication delimiter. */
+function indication(text: string): string {
+  return /\b(?:for|related\s+to)\s+(.+)$/i.exec(text)?.[1] || '';
 }
 
 export function classifyPsychotropic(text: string): PsychotropicClass | '' {
   const match = namedDrug(text);
-  if (match) return match.className;
-  // Retain the old explicit class-label recognition without inferring a drug.
-  return (Object.keys(PSYCHOTROPIC_DRUGS) as PsychotropicClass[])
-    .find((className) => new RegExp(`\\b${className}\\b`, 'i').test(text)) || '';
+  if (!match) return '';
+  const purpose = indication(text);
+  if (match.key === 'hydroxyzine' && /\b(?:itching|pruritus|rash|hives|urticaria|allergy)\b/i.test(purpose)) return '';
+  if (match.className === 'mood stabilizer' && match.key !== 'lithium') {
+    if (/\b(?:seizures?|epilepsy)\b/i.test(purpose) || !/\b(?:mood|behaviors?|bipolar|agitation|aggression|psychosis|schizoaffective|dementia|depression)\b/i.test(purpose)) return '';
+  }
+  return match.className;
 }
 
 /** Extract only printed name/strength/frequency. Empty means not printed or ambiguous. */
@@ -80,7 +101,7 @@ export function parseMedicationDetails(source: string): MedicationDetails {
   const tail = drug ? text.slice(drug.end) : text.slice(medicationName.length);
   // Strength must immediately follow the medication name/formulation, rather
   // than a later administration instruction or unrelated numeric value.
-  const strengthMatch = /^\s*(?:(?:fumarate|hydrochloride|hcl|succinate|tartrate|oral|tablet|tablets|capsule|capsules|solution|concentrate|suspension|extended release|delayed release|er|xr|dr|odt)\s+){0,4}(\d+(?:\.\d+)?\s*(?:mg|mcg|g|ml|units?|%)(?:\s*\/\s*\d*(?:\.\d+)?\s*(?:ml|mg|g|tablet|capsule))?)(?=\s|\b|$)/i.exec(tail);
+  const strengthMatch = /^\s*(?:(?:fumarate|hydrochloride|hcl|hbr|sodium|carbonate|sulfate|succinate|tartrate|oral|tablet|tablets|capsule|capsules|solution|concentrate|suspension|extended release|delayed release|er|xr|dr|odt)\s+){0,4}(\d+(?:\.\d+)?(?:\s*-\s*\d+(?:\.\d+)?)?\s*(?:mg|mcg|g|ml|units?|%)(?:\s*\/\s*\d*(?:\.\d+)?\s*(?:ml|mg|g|tablet|capsule))?)(?=\s|\b|$)/i.exec(tail);
   const frequencyMatch = /\b(?:every\s+\d+(?:\s*(?:-|to)\s*\d+)?\s*(?:hours?|days?)|(?:one|two|three|four|1|2|3|4)\s+times?\s+(?:a|per)\s+day|once\s+(?:a|per)\s+day|twice\s+(?:a|per)\s+day|at\s+bedtime|each\s+(?:morning|evening|night)|daily|nightly|BID|TID|QID|QHS|QAM|QPM|Q\d+H)\b/i.exec(text);
   return {
     medicationName,
@@ -90,4 +111,13 @@ export function parseMedicationDetails(source: string): MedicationDetails {
     frequency: frequencyMatch?.[0] || '',
     isPrn: /\bPRN\b|\bas needed\b/i.test(text),
   };
+}
+
+/** Order Listing classification additionally needs its own printed medication evidence. */
+export function parseOrderMedicationDetails(source: string, orderCategory?: string): MedicationDetails {
+  const details = parseMedicationDetails(source);
+  if (!details.strength || orderCategory !== undefined && orderCategory.trim().toLowerCase() !== 'pharmacy') {
+    return { ...details, psychotropicClass: '' };
+  }
+  return details;
 }

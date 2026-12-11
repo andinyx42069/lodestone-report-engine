@@ -4,7 +4,7 @@ import { classifyPsychotropic, parseMedicationDetails, parseOrderListingRows, pa
 for (const [kind, drugs] of Object.entries(PSYCHOTROPIC_DRUGS)) {
   for (const [name, aliases] of Object.entries(drugs)) {
     for (const printed of [name, ...aliases]) {
-      assert.equal(classifyPsychotropic(`${printed.toUpperCase()} 25 mg`), kind);
+      assert.equal(classifyPsychotropic(`${printed.toUpperCase()} 25 mg${kind==='mood stabilizer'?' for bipolar disorder':''}`), kind);
       assert.equal(classifyPsychotropic(`x${printed}x`), '');
     }
   }
@@ -28,7 +28,7 @@ const ordersText = [
   '"Test, Resident 04",10004,Zolpidem at bedtime as needed,Pharmacy,Active,11/04/2026',
 ].join('\n');
 const orders = parseOrderListingRows(ordersText);
-assert.deepEqual(orders.map(x=>x.psychotropicClass), ['antipsychotic','antianxiety','antidepressant','hypnotic']);
+assert.deepEqual(orders.map(x=>x.psychotropicClass), ['antipsychotic','antianxiety','antidepressant','']);
 assert.deepEqual(orders.map(x=>x.orderStatus), ['Active','On hold','Discontinued','Active']);
 assert.equal(orders[1].revisionDate,'11/02/2026');
 assert.equal(orders[1].isPrn,true);

@@ -1,6 +1,6 @@
 {
   "formatVersion": 1,
-  "engineVersion": "0.1.16",
+  "engineVersion": "0.1.17",
   "scope": "engine-and-pdf-reader-only",
   "privateGitHistoryIncluded": false,
   "files": {
@@ -32,6 +32,10 @@
       "bytes": 887,
       "sha256": "04099ac0de04fcbcc82b48609725d0d172ba17c50ba9c95e0ad729cfbbf0b057"
     },
+    "docs/MEDICATIONS-0.1.17.md": {
+      "bytes": 2139,
+      "sha256": "687f7f4f4070851bf6143ab7ccafdeb61f43832aab466801b25885e9dec10955"
+    },
     "docs/ORDER-GEOMETRY.md": {
       "bytes": 13664,
       "sha256": "07f363948df6017951ccf31be757ae56959c4b51fdff8049dc89d003352eac11"
@@ -46,11 +50,11 @@
     },
     "package-lock.json": {
       "bytes": 9816,
-      "sha256": "a1a46eef6946a560038d0956d5c4792299d2676109dff28a5a5d0299394582db"
+      "sha256": "46c7c73c5581cbfe84df78ada55aecd8eee96550e7ce802bfdb8f3f189fa5921"
     },
     "package.json": {
       "bytes": 964,
-      "sha256": "061f822defa3e2baa3166d2b38846098aef07b5de3f6ed9ead6e282166b0c3c2"
+      "sha256": "37b203bd9f02c754cd802c6e3153e103c3e0b088f310da018f6442e0dbb6726d"
     },
     "packages/pdf-reader/package.json": {
       "bytes": 810,
@@ -102,11 +106,11 @@
     },
     "packages/report-engine/package.json": {
       "bytes": 958,
-      "sha256": "ee25038813ca4f90779232acb4dc4992e8af06274d6e149a61fd11fb96334c45"
+      "sha256": "55edad6e9568bc35e7b73133df113802f96fc55ac186295b75b010d46823df1a"
     },
     "packages/report-engine/src/data/psychotropics.ts": {
-      "bytes": 5430,
-      "sha256": "7c3aa1517da8c84829d84c1892b30bcd66e6039871890a4bd3ce149aa58b8f33"
+      "bytes": 6834,
+      "sha256": "8ca147a3050ee4435f05f0812c7c7b8c3ee8c108485e0c39dff154344ad71562"
     },
     "packages/report-engine/src/index.ts": {
       "bytes": 3860,
@@ -169,12 +173,12 @@
       "sha256": "876175961c2b6c26333bcfdde181623fdcf76e71971210bb3588aa1928ac9c6d"
     },
     "packages/report-engine/src/parse/orderGeometry.ts": {
-      "bytes": 56111,
-      "sha256": "338afcce7f79cc1898a4871dc1ba11d9b40fb8c3f3faec53ffe676a65ff02608"
+      "bytes": 56260,
+      "sha256": "ec1c2713e0baf400fa43851e5fa48cb0ba0c45eaefb8efe818a9320a205ce8fd"
     },
     "packages/report-engine/src/parse/orders.ts": {
-      "bytes": 22371,
-      "sha256": "3c9d85cef0cfd185a11e6c8880b768c6cea8e2ddd2f49675a97942aa72adc925"
+      "bytes": 22659,
+      "sha256": "9ed720f22db2eaa0559fb8024070d8d014b60afeaa12745fb19c24f336db43e3"
     },
     "packages/report-engine/src/parse/prnGeometry.ts": {
       "bytes": 55522,
@@ -233,8 +237,8 @@
       "sha256": "ae860ba16ff0fdf7bc288153d63ea786333a1b1b9e565908c00dfba57bf27649"
     },
     "packages/report-engine/test/run-behavior-v1-medications.mjs": {
-      "bytes": 5234,
-      "sha256": "2b86acf182dd3f112d032f052a1ed5e503c83119edd043d84445c5720c407b91"
+      "bytes": 5280,
+      "sha256": "ebf90958e8974d2ecd15cef2119f451e0584e02c7514dbe9f78231bdac4a6e4a"
     },
     "packages/report-engine/test/run-behavior-v1-metadata-pages.mjs": {
       "bytes": 6258,
@@ -263,6 +267,10 @@
     "packages/report-engine/test/run-facility-identifiers-v16.mjs": {
       "bytes": 2425,
       "sha256": "26a5e5c09dc9c86f12645d42d4cdbbd36e8bc9d07052d75de80503e9d9b56294"
+    },
+    "packages/report-engine/test/run-medications-v17.mjs": {
+      "bytes": 5310,
+      "sha256": "1ee11ddc9a273d733340d3090dff1dfc95c4409c9f23697c8c3a3a9cf54149e8"
     },
     "packages/report-engine/test/run-order-v15-geometry.mjs": {
       "bytes": 13670,
@@ -304,6 +312,10 @@
       "bytes": 8581,
       "sha256": "5075ad46b4a90618e421b5dbdc71d2a84e35fd446f026455c852a74562e6cd15"
     },
+    "packages/report-engine/test/synthetic-medications-v17.mjs": {
+      "bytes": 1789,
+      "sha256": "c5916b8732a72fd85fc4ab4f8ef367d05e48bfd34017f447754b9109ac91126c"
+    },
     "packages/report-engine/test/synthetic-orders-v15.mjs": {
       "bytes": 13477,
       "sha256": "ab7208409eb0bed1341c81540fa2c4f7fbb4e7dd2868677d49ed79ff484b4458"
@@ -321,16 +333,16 @@
       "sha256": "d661ccfd618ab5b7d81500ccff602736def03faa23af134b79d14743b45885f9"
     },
     "PROVENANCE.json": {
-      "bytes": 20200,
-      "sha256": "823cc6cd7914790b67be29490d88610dcbf7810cb0d681f9e0e7eb680e072aae"
+      "bytes": 20809,
+      "sha256": "25b07b7bd40b92a53ff977035e6d974aca0dd86e951c09dceea18dbc705b8a94"
     },
     "README.md": {
-      "bytes": 4104,
-      "sha256": "8863bf12e1f3427b4f9f24ec64ab3336e3ec5740a10a2d8813c8b9f2feb55efd"
+      "bytes": 4389,
+      "sha256": "70311cde1c11be5603c26412b07eef7072f6a28b06a0290f7e12e4d9621334dc"
     },
     "releases/report-engine-artifacts.json": {
-      "bytes": 968,
-      "sha256": "c836c4392062fac1c4c92ec466ba80dafb4bf6106b29ce469a3e52f59d9598f9"
+      "bytes": 1204,
+      "sha256": "2dc62a7126f7667d86497fa00fbbf1636568b1a57ca4250d9f3e61a411e05890"
     },
     "releases/report-engine/andinyx42069-report-engine-0.1.13.tgz": {
       "bytes": 111528,
@@ -347,6 +359,10 @@
     "releases/report-engine/andinyx42069-report-engine-0.1.16.tgz": {
       "bytes": 139114,
       "sha256": "39c53b892f8d02a6d0f310863b49eab6180130d40f81ffcad15c10d825e1a6de"
+    },
+    "releases/report-engine/andinyx42069-report-engine-0.1.17.tgz": {
+      "bytes": 139822,
+      "sha256": "75ec71d228ed6182d50bb2e5544df2d3d94614132221445e2e145af6e544913a"
     },
     "scripts/check-engine-boundary.mjs": {
       "bytes": 1056,
