@@ -10,11 +10,11 @@ let positiveGroups=0,negativeGroups=0;
 const negativeFailures=[];
 const find=(doc,text,page=1)=>doc.pages.find(p=>p.pageNumber===page).textItems.find(item=>item.text===text);
 const remove=(doc,text,page=1)=>{const target=doc.pages.find(p=>p.pageNumber===page);target.textItems=target.textItems.filter(item=>item.text!==text);return refreshPrnDocument(doc);};
-function parsed(document,rows,{facility='Test Facility 01',facilityId='TEST-CODE-01',coverage={from:'2027-03-01',to:'2027-03-05'}}={}){
+function parsed(document,rows,{facility='Test Facility 01',facilityId,facilityCode='TEST-CODE-01',coverage={from:'2027-03-01',to:'2027-03-05'}}={}){
   const result=resolvePrnGeometry(document);
   assert.equal(result.status,'parsed',JSON.stringify(result.diagnostics));
   assert.equal(result.report.rowCount,rows);assert.equal(result.report.rows.length,rows);assert.equal(result.report.observations.length,rows);
-  assert.equal(result.metadata.facility,facility);assert.equal(result.metadata.facilityId,facilityId);
+  assert.equal(result.metadata.facility,facility);assert.equal(result.metadata.facilityId,facilityId);assert.equal(result.metadata.facilityCode,facilityCode??undefined);
   assert.deepEqual(result.metadata.coverage,coverage);assert.deepEqual(result.diagnostics,[]);
   assert.equal(result.pages.length,document.pages.length);positiveGroups++;return result;
 }
@@ -40,14 +40,14 @@ assert.deepEqual(many.pages.map(p=>p.rowCount),[1,1]);
 const samePage=parsed(buildPrnGeometryDocument({rowsPerPage:3}),3);
 assert.deepEqual(samePage.report.rows.map(r=>r.residentKey),['00TEST-001.A','00test-001.a','000003']);
 
-const legacyDocument=buildPrnGeometryDocument({layout:'labelled-vertical'}),legacy=parsed(legacyDocument,1);
+const legacyDocument=buildPrnGeometryDocument({layout:'labelled-vertical'}),legacy=parsed(legacyDocument,1,{facilityId:'TEST-CODE-01',facilityCode:null});
 const oldReport=parsePrn(legacyDocument.pages.flatMap(page=>page.textItems.map(item=>item.text)).join('\n'));
 const withoutPageProvenance=value=>JSON.parse(JSON.stringify(value,(key,item)=>key==='pageNumber'?undefined:item));
 assert.deepEqual(withoutPageProvenance(legacy.report.rows),withoutPageProvenance(oldReport.rows));
 assert.deepEqual(withoutPageProvenance(legacy.report.observations),withoutPageProvenance(oldReport.observations));
 const namedMonthLegacy=buildPrnGeometryDocument({layout:'labelled-vertical'});changePrnText(namedMonthLegacy,'Date Range: 03/01/2027 - 03/05/2027','Date Range: March 1, 2027 - March 5, 2027');
-assert.deepEqual(parsed(namedMonthLegacy,1).report,legacy.report,'The new validator preserves complete named-month coverage accepted by labelled metadata.');
-const deliveredLegacy=parsed(buildLegacyAppPrnGeometryDocument(),1,{facility:'Lodestone Commons',facilityId:'COMMONS',coverage:{from:'2026-01-02',to:'2026-01-04'}});
+assert.deepEqual(parsed(namedMonthLegacy,1,{facilityId:'TEST-CODE-01',facilityCode:null}).report,legacy.report,'The new validator preserves complete named-month coverage accepted by labelled metadata.');
+const deliveredLegacy=parsed(buildLegacyAppPrnGeometryDocument(),1,{facility:'Lodestone Commons',facilityId:'COMMONS',facilityCode:null,coverage:{from:'2026-01-02',to:'2026-01-04'}});
 assert.deepEqual(withoutPageProvenance(deliveredLegacy.report),withoutPageProvenance(parsePrn(LEGACY_APP_PRN_LINES.join('\n'))));
 assert.ok(!JSON.stringify(deliveredLegacy.report).includes('SYNTHETIC_NOTE_DO_NOT_IMPORT'));
 assert.ok(!JSON.stringify(deliveredLegacy.report).includes('Test User'));
@@ -227,7 +227,7 @@ for(const [name,text,x,y]of [
 for(const [name,text]of [
   ['conflicting ID','Facility ID: TEST-CODE-02'],
   ['non-token ID','Facility ID: TEST CODE 01'],
-]){const doc=buildPrnBlankNumberSlotDocument();addPrnText(doc.pages[0],text,24,96);rejected(`a blank slot cannot mask a ${name}`,doc);}
+]){const doc=buildPrnBlankNumberSlotDocument();if(name==='conflicting ID')addPrnText(doc.pages[0],'Facility Number: TEST-NUMBER-01',500,80);addPrnText(doc.pages[0],text,24,96);rejected(`a blank slot cannot mask a ${name}`,doc);}
 const slotPresenceMismatch=buildPrnBlankNumberSlotDocument({pageCount:2});remove(slotPresenceMismatch,'Facility #:',2);rejected('blank Facility # slot presence must agree across physical pages',slotPresenceMismatch);
 const legacyBlankSlot=buildPrnGeometryDocument({layout:'labelled-vertical'});addPrnText(legacyBlankSlot.pages[0],'Facility #:',500,96);rejected('the blank Facility # exception does not expand the labelled legacy layout',legacyBlankSlot);
 // Complete raw interval fields survive unrelated items on the same visual row.
@@ -292,7 +292,7 @@ for(const doc of [buildPrnSecondaryCaptionDocument(),buildPrnSecondaryCaptionDoc
   assert.ok(!JSON.stringify(result).includes('Descriptor'));
 }
 for(const [name,mutate]of [
-  ['unpaired descriptor',doc=>remove(doc,'Class')],
+  ['standalone descriptor cannot hide an unknown heading',doc=>{remove(doc,'Class');addPrnText(doc.pages[0],'UNCLASSIFIED HEADING',700,134);}],
   ['unpaired Class',doc=>remove(doc,'(Test Descriptor = 37)')],
   ['unknown secondary heading',doc=>addPrnText(doc.pages[0],'UNCLASSIFIED HEADING',700,134)],
   ['hidden administration before caption end',doc=>addPrnText(doc.pages[0],'03/03/2027 11:05',500,126)],
@@ -320,7 +320,7 @@ const withoutMedRefs=value=>JSON.parse(JSON.stringify(value,(key,item)=>key==='m
 const decoratedRefs=[];
 for(const scalar of ['** Example: 02/20/2027 08:00','** Different: 02/20/2027 08:00','02/30/2027 08:00','02/20/2027 08:00DISPLAY','Effective','Zolpidem 99 mg','03/01/2027 11:15']){
   const legacyDoc=buildPrnGeometryDocument({layout:'labelled-vertical'});changePrnText(legacyDoc,syntheticPrnRow().effective,'Effective Start Date: '+scalar);
-  const legacyResolved=parsed(legacyDoc,1),legacyExpected=parsePrn(legacyDoc.pages.flatMap(page=>page.textItems.map(item=>item.text)).join('\n'));
+  const legacyResolved=parsed(legacyDoc,1,{facilityId:'TEST-CODE-01',facilityCode:null}),legacyExpected=parsePrn(legacyDoc.pages.flatMap(page=>page.textItems.map(item=>item.text)).join('\n'));
   assert.deepEqual(withoutPageProvenance(legacyResolved.report),withoutPageProvenance(legacyExpected),'Whole opaque EffectiveStart identity must match unchanged parsePrn.');
   const whole=buildPrnGeometryDocument();changePrnText(whole,syntheticPrnRow().effective,'Effective Start Date: '+scalar);
   const result=parsed(whole,1);assert.deepEqual(withoutMedRefs(result),withoutMedRefs(one),'Printed identity material cannot supply status, drug, class, coverage or administration dates.');

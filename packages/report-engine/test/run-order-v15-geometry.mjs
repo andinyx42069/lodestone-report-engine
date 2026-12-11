@@ -3,11 +3,12 @@ import { resolveOrderListingGeometry } from '../dist/index.js';
 import { buildOrderListingGeometryDocument as fixture, addOrderText, refreshOrderDocument } from './synthetic-orders-v15.mjs';
 
 let positive = 0, negative = 0;
-const metadata = { facility: 'Test Facility 01', facilityId: 'TEST-CODE-01', runDate: '2027-03-05', coverage: { from: '2027-03-05', to: '2027-03-05' } };
+const metadata = { facility: 'Test Facility 01', facilityId: 'TEST-CODE-01', facilityCode: 'T01', runDate: '2027-03-05', coverage: { from: '2027-03-05', to: '2027-03-05' } };
 export const expectedOrders = [
   { residentName: 'Test, Resident 001', residentKey: '00TEST-001.A', orderSummary: 'Risperidone 0.25 mg tablet twice per day. Active Pharmacy are source words.', orderCategory: 'Pharmacy', orderStatus: 'Active', revisionDate: '03/04/2027', supplyLastOrderDate: '', supplyReorder: 'N', rowIndex: 1, medicationName: 'Risperidone', medicationKey: 'risperidone', psychotropicClass: 'antipsychotic', strength: '0.25 mg', frequency: 'twice per day', isPrn: false },
   { residentName: 'Test, Resident 002', residentKey: '00test-001.a', orderSummary: 'Lorazepam 0.5 mg every 6 hours PRN', orderCategory: 'Pharmacy', orderStatus: 'On hold', revisionDate: '03/05/2027 08:00', supplyLastOrderDate: '03/01/2027', supplyReorder: 'N', rowIndex: 2, medicationName: 'Lorazepam', medicationKey: 'lorazepam', psychotropicClass: 'antianxiety', strength: '0.5 mg', frequency: 'every 6 hours', isPrn: true },
 ];
+const expectedOrdersWithId = expectedOrders.map((row, index) => ({ ...row, orderId: ['TEST-O-001', 'TEST-O-002'][index] }));
 const plain = rows => rows.map(({ source, ...row }) => row);
 function parsed(document, label, known = false) {
   const before = structuredClone(document), result = resolveOrderListingGeometry(document);
@@ -15,7 +16,7 @@ function parsed(document, label, known = false) {
   assert.deepEqual(result.metadata, metadata, label);
   assert.deepEqual(result.diagnostics, [], label);
   assert.deepEqual(document, before, label + ': immutable input');
-  if (known) assert.deepEqual(plain(result.rows), expectedOrders, label + ': independent known answer');
+  if (known) assert.deepEqual(plain(result.rows), known === 'with-id' ? expectedOrdersWithId : expectedOrders, label + ': independent known answer');
   for (const page of document.pages) {
     const bodyStart = page.textItems.find(item => item.text === 'Name').y + 2;
     const body = (page.orderDrawingText?.items ?? page.textItems).filter(item => item.y > bodyStart && item.y < 580).map(item => item.id).sort();
@@ -58,7 +59,7 @@ function withDrawing(document) {
 }
 
 for (const variant of ['basic', 'with-id', 'with-order-date']) {
-  parsed(fixture({ variant }), variant, variant !== 'with-order-date');
+  parsed(fixture({ variant }), variant, variant === 'with-id' ? 'with-id' : variant === 'basic');
   parsed(fixture({ variant, pageCount: 2, rowsPerPage: 3 }), variant + ': multipage');
 }
 parsed(fixture({ rotation: 0 }), 'unrotated', true);
@@ -106,8 +107,14 @@ for (const pageCount of [1, 2]) rejected(fixture({ variant: 'id-only', pageCount
 for (const x of [20, 214, 400, 462, 524]) {
   const document = fixture(); drop(document, cell(document, x)); rejected(document, 'missing required own cell ' + x, 'incomplete-row');
 }
-for (const [variant, x] of [['with-id', 400], ['with-order-date', 400], ['with-order-date', 586]]) {
+for (const [variant, x] of [['with-order-date', 586]]) {
   const document = fixture({ variant }); drop(document, cell(document, x)); rejected(document, 'missing own declared ID/date ' + variant + ':' + x, 'incomplete-row');
+}
+for (const variant of ['with-id', 'with-order-date']) {
+  const document = fixture({ variant }); drop(document, cell(document, 400));
+  const result = parsed(document, 'explicit blank ID cell under complete own row fences ' + variant);
+  assert.ok(!Object.hasOwn(result.rows[0], 'orderId'));
+  assert.deepEqual(result.rows[0].source.cells.orderId, []);
 }
 {
   const document = fixture({ pageCount: 2 }); drop(document, cell(document, 214, 1, 1), 1); rejected(document, 'late-page own Summary absent is whole-document atomic', 'incomplete-row');

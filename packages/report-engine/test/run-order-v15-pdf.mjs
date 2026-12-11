@@ -6,7 +6,7 @@ import { buildOrderListingGeometryDocument as fixture, orderListingPdfBytes, add
 const readerUrl = process.env.BEHAVIORS_PDF_READER ? pathToFileURL(process.env.BEHAVIORS_PDF_READER).href : new URL('../../pdf-reader/dist/index.js', import.meta.url).href;
 const { extractBehaviorPdfGeometry } = await import(readerUrl);
 let actualPdfReads = 0, positive = 0, negative = 0;
-const metadata = { facility: 'Test Facility 01', facilityId: 'TEST-CODE-01', runDate: '2027-03-05', coverage: { from: '2027-03-05', to: '2027-03-05' } };
+const metadata = { facility: 'Test Facility 01', facilityId: 'TEST-CODE-01', facilityCode: 'T01', runDate: '2027-03-05', coverage: { from: '2027-03-05', to: '2027-03-05' } };
 const known = [
   { residentName: 'Test, Resident 001', residentKey: '00TEST-001.A', orderSummary: 'Risperidone 0.25 mg tablet twice per day. Active Pharmacy are source words.', orderCategory: 'Pharmacy', orderStatus: 'Active', revisionDate: '03/04/2027', supplyLastOrderDate: '', supplyReorder: 'N', rowIndex: 1, medicationName: 'Risperidone', medicationKey: 'risperidone', psychotropicClass: 'antipsychotic', strength: '0.25 mg', frequency: 'twice per day', isPrn: false },
   { residentName: 'Test, Resident 002', residentKey: '00test-001.a', orderSummary: 'Lorazepam 0.5 mg every 6 hours PRN', orderCategory: 'Pharmacy', orderStatus: 'On hold', revisionDate: '03/05/2027 08:00', supplyLastOrderDate: '03/01/2027', supplyReorder: 'N', rowIndex: 2, medicationName: 'Lorazepam', medicationKey: 'lorazepam', psychotropicClass: 'antianxiety', strength: '0.5 mg', frequency: 'every 6 hours', isPrn: true },
@@ -36,6 +36,7 @@ for (const variant of ['basic', 'with-id', 'with-order-date']) for (const rotati
   assert.equal(result.status, 'parsed', JSON.stringify(result.diagnostics));
   assert.deepEqual(result.metadata, metadata);
   const expected = structuredClone(known);
+  if (variant !== 'basic') expected.forEach((row, index) => { row.orderId = ['TEST-O-001', 'TEST-O-002'][index]; });
   if (variant === 'with-order-date') expected[1].supplyLastOrderDate = '';
   assert.deepEqual(plain(result.rows), expected, 'Independent hardcoded canonical answer');
   const ownIds = result.rows.flatMap(row => Object.values(row.source.cells).flat());

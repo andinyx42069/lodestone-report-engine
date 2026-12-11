@@ -1,6 +1,6 @@
 {
   "formatVersion": 1,
-  "engineVersion": "0.1.15",
+  "engineVersion": "0.1.16",
   "scope": [
     "packages/report-engine",
     "packages/pdf-reader"
@@ -13,18 +13,18 @@
   "privateGitAncestorsIncluded": false,
   "package": {
     "name": "@andinyx42069/report-engine",
-    "version": "0.1.15",
-    "recoveryFile": "releases/report-engine/andinyx42069-report-engine-0.1.15.tgz",
-    "bytes": 130412,
-    "sha256": "f7f08b396048a404f444b1328da4c3e0b6f71f63d2ac389e4ee14ca1e94f8c5f",
+    "version": "0.1.16",
+    "recoveryFile": "releases/report-engine/andinyx42069-report-engine-0.1.16.tgz",
+    "bytes": 139114,
+    "sha256": "39c53b892f8d02a6d0f310863b49eab6180130d40f81ffcad15c10d825e1a6de",
     "members": 59,
     "originalPackageMetadataPreserved": false,
-    "packageMetadataDelta": "Version advances to 0.1.15. The engine-only public repository, registry/access policy and other package metadata are unchanged.",
+    "packageMetadataDelta": "Version advances to 0.1.16. Repository, registry/access policy and other package metadata remain unchanged.",
     "registryPublication": "Pending at source-snapshot preparation; verification does not publish a registry package. Consult the external release record."
   },
   "pdfReaderPdfJs": "6.5.438",
   "licenseStatus": "No engine license declaration was found in the accepted original tag. This export adds no engine license grant.",
-  "wrapperChanges": "Version 0.1.15 adds strict positioned Order Listing intake, recognized missing-summary diagnostics and authored regressions. PDF reader 0.1.1 adds Orders-only source drawing evidence while retaining the ordinary geometry API. PRN/Behavior parser source, clinical rules, PDF.js 6.5.438 and other dependencies remain unchanged. The Orders reader awaits font dependency callbacks with abort-safe cleanup.",
+  "wrapperChanges": "Version 0.1.16 separates printed Facility Code and Number and preserves optional source-owned PCC order IDs. The external release record and authored geometry contracts document compatibility changes, accepted input checks and remaining unsupported inputs. The Behavior parser, clinical terminology and PDF.js 6.5.438 remain unchanged.",
   "upstreamFiles": [
     {
       "path": "packages/pdf-reader/src/browser.ts",
@@ -145,18 +145,6 @@
       "bytes": 44888,
       "sha256": "876175961c2b6c26333bcfdde181623fdcf76e71971210bb3588aa1928ac9c6d",
       "origin": "git:68c9e8a1b7e3c952be5cb62e75c618e2b7424f9b:packages/report-engine/src/parse/nutrition.ts"
-    },
-    {
-      "path": "packages/report-engine/src/parse/orders.ts",
-      "bytes": 22270,
-      "sha256": "ae0da8fd4d06e6f433419d2ea1fb7945fc131e2f4db165d0335e9aa0cd560027",
-      "origin": "git:68c9e8a1b7e3c952be5cb62e75c618e2b7424f9b:packages/report-engine/src/parse/orders.ts"
-    },
-    {
-      "path": "packages/report-engine/src/parse/reportMetadata.ts",
-      "bytes": 5512,
-      "sha256": "3f1bb0040554215a03ca94767cd48e245b5008493c2c225a271ebaa94d4eb1d9",
-      "origin": "git:68c9e8a1b7e3c952be5cb62e75c618e2b7424f9b:packages/report-engine/src/parse/reportMetadata.ts"
     },
     {
       "path": "packages/report-engine/src/parse/shiftSummary.ts",
@@ -298,7 +286,7 @@
     }
   ],
   "publicRepository": "https://github.com/andinyx42069/lodestone-report-engine",
-  "snapshotTag": "report-engine-v0.1.15",
+  "snapshotTag": "report-engine-v0.1.16",
   "snapshotIdentity": "Engine-only history extends the clean 0.1.13 root. Original private ancestors are excluded; actual release commit and annotated tag objects belong in the external release record.",
   "cleanSnapshotBaselineCommit": "91445dcad3e1b49c18c487149d736c46de666d17",
   "modifiedUpstreamFiles": [
@@ -312,7 +300,7 @@
       },
       "current": {
         "bytes": 958,
-        "sha256": "dc417580359d00756b2aeb95a5de9efc31d6ecf1a526708992ff70040566d565"
+        "sha256": "ee25038813ca4f90779232acb4dc4992e8af06274d6e149a61fd11fb96334c45"
       }
     },
     {
@@ -379,6 +367,32 @@
         "bytes": 5660,
         "sha256": "444dea8a12f1a02c1d608dde32bd1ae803957c3d8a887530cac8235a7b98ebde"
       }
+    },
+    {
+      "path": "packages/report-engine/src/parse/orders.ts",
+      "baseline": {
+        "path": "packages/report-engine/src/parse/orders.ts",
+        "bytes": 22270,
+        "sha256": "ae0da8fd4d06e6f433419d2ea1fb7945fc131e2f4db165d0335e9aa0cd560027",
+        "origin": "git:68c9e8a1b7e3c952be5cb62e75c618e2b7424f9b:packages/report-engine/src/parse/orders.ts"
+      },
+      "current": {
+        "bytes": 22371,
+        "sha256": "3c9d85cef0cfd185a11e6c8880b768c6cea8e2ddd2f49675a97942aa72adc925"
+      }
+    },
+    {
+      "path": "packages/report-engine/src/parse/reportMetadata.ts",
+      "baseline": {
+        "path": "packages/report-engine/src/parse/reportMetadata.ts",
+        "bytes": 5512,
+        "sha256": "3f1bb0040554215a03ca94767cd48e245b5008493c2c225a271ebaa94d4eb1d9",
+        "origin": "git:68c9e8a1b7e3c952be5cb62e75c618e2b7424f9b:packages/report-engine/src/parse/reportMetadata.ts"
+      },
+      "current": {
+        "bytes": 6397,
+        "sha256": "1c002c4c684c8a4a5ae47f733c716ae54d00d9db2ad4d4a7ecfa8d12c4201437"
+      }
     }
   ],
   "sourceChanges": [
@@ -389,7 +403,9 @@
     "packages/report-engine/src/parse/orderGeometry.ts",
     "packages/pdf-reader/src/index.ts",
     "packages/pdf-reader/src/orderDrawingText.ts",
-    "packages/pdf-reader/src/orderFontDependency.ts"
+    "packages/pdf-reader/src/orderFontDependency.ts",
+    "packages/report-engine/src/parse/orders.ts",
+    "packages/report-engine/src/parse/reportMetadata.ts"
   ],
   "retainedRecoveryPackage": {
     "name": "@andinyx42069/report-engine",
@@ -403,12 +419,12 @@
   },
   "pdfReaderVersion": "0.1.1",
   "previousSnapshot": {
-    "version": "0.1.14",
-    "commit": "e756482990c12de76701b4d5639208f18315090b",
-    "annotatedTagObject": "b9d2d51f809535580f6acf7a3f986253c495a12e",
-    "recoveryFile": "releases/report-engine/andinyx42069-report-engine-0.1.14.tgz",
-    "bytes": 123466,
-    "sha256": "6b68190b1ca6f787dc99b362022e12b5328d4d0c337c97a0bea93a652a5d666d",
-    "members": 57
+    "version": "0.1.15",
+    "commit": "eeca28b7999d1d7bc0009caf9d84ec1cc516cfcf",
+    "annotatedTagObject": "6db3ff1570db48644731efa78779599f255c3fa2",
+    "recoveryFile": "releases/report-engine/andinyx42069-report-engine-0.1.15.tgz",
+    "bytes": 130412,
+    "sha256": "f7f08b396048a404f444b1328da4c3e0b6f71f63d2ac389e4ee14ca1e94f8c5f",
+    "members": 59
   }
 }

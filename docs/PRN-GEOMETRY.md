@@ -16,6 +16,10 @@ columns. The printed facility and explicit report interval belong to the header,
 not to administration rows. The PCC header's inline Facility Code and User
 context must be complete and consistent across the physical document. Unknown,
 partial, foreign or conflicting pages reject the complete document.
+Printed `Facility Code` is emitted as `metadata.facilityCode`; a separately
+printed `Facility #`, `ID` or `Number` is `metadata.facilityId`. These fields
+remain independent and both bind the page identity. A Code cannot fill a blank
+Number slot or conceal a conflicting Number, or vice versa.
 
 The known PCC template may print one standalone, truly empty `Facility #:`
 slot. It is accepted only beside the complete printed Code/User/facility/report
@@ -36,7 +40,8 @@ Generated `Time:` header detail accepts a validated clock and bounded opaque
 alphabetic display suffix. That display detail never changes coverage,
 administration timestamps or any canonical field.
 
-A printed resident anchor establishes a section until the next anchor. The
+In the original, unfenced PCC profile, a printed resident anchor establishes a
+section until the next anchor. The
 printed name and parenthesized opaque key may occupy consecutive, closely
 aligned resident-column lines; both lines are accounted for and the name's
 baseline starts the section. Orphan, reversed, competing or misaligned pieces
@@ -65,7 +70,7 @@ compact earlier orphan Schedule text cannot acquire a later medication's
 identity when its own field and administration are absent. Long descriptions,
 wrapped labels and later doses remain valid when their first band is bound.
 
-Order ownership additionally requires the PDF reader's unchanged item-array
+That unfenced profile additionally requires the PDF reader's unchanged item-array
 serialization. A complete Schedule and its entire own field must occupy one
 exact maximal contiguous Schedule-column run. Its Date/Author and any printed
 follow-up/ancillary cells must finish before Schedule returns for the next
@@ -77,6 +82,45 @@ document before canonical projection. Sorting coordinates may reconstruct
 printed words; it never repairs or invents cell boundaries. This structural
 contract uses no drug dictionary, Status vocabulary, font inference or borrowed
 field. The separately declared labelled vertical legacy layout is unchanged.
+
+The additional **end-serialized fenced profile** uses source paths already
+returned by the unchanged PDF reader. Closed, non-stroked full-table rectangle
+edges define candidate filled and intervening gap bands. Shading alone does
+not establish an order: every nonempty band must contain exactly one complete
+explicit Resident and its own typed administration and nonempty Author cells.
+Every retained body item must belong to exactly one band, including source
+detail and every printed follow-up. Paths and source IDs must be valid and
+unique; overlapping candidate rectangles, unowned edge items and incomplete
+resident or administration cells cannot use this profile.
+
+Within a consecutive sequence of exactly the same printed Resident name and
+opaque key, each complete Schedule cell **ends** its administration group.
+The group starts after the preceding complete cell, or at that Resident
+sequence's first band. Earlier group bands must have entirely empty Schedule
+cells. The final band must contain one complete Schedule and one whole typed
+EffectiveStart field. A shared end cell must equal an exact maximal retained
+Schedule-column source run. Nonempty partial Schedule cells, duplicate fields,
+source-run fragments, a changed Resident, or trailing doses without their own
+ending complete cell reject atomically. A previously ended order never fills
+a later empty group. Several different orders for the same Resident are valid
+when each has its own complete ending source cell.
+
+A complete independently fenced Schedule cell may print ordinary instructions
+below its one EffectiveStart field. All such Schedule text is retained in its
+original display order and participates in medication reference generation;
+the typed field remains separate opaque identity material. Ancillary columns
+never supply a missing field or choose between orders. This profile does not
+require the old first-dose/Schedule baseline alignment or assume that a
+field's physical baseline precedes every dose: the explicit end-serialized
+source grammar supplies ownership. The old unfenced guards remain unchanged.
+
+This is a supported report serialization contract, not a claim that the PDF
+contains a tagged or drawn merged-cell span. A wholly erased Schedule cell
+can be observationally indistinguishable from empty Schedule rows belonging
+to the next complete end cell for the same Resident. The resolver cannot
+detect every such corruption or prove that absent source records once existed.
+It rejects observable partial, orphan, foreign and unowned source material;
+it does not invent absent fields or claim universal corruption detection.
 
 Despite its historical name, this field's **entire printed value is opaque
 order-identity material**, exactly as in the existing `parsePrn` contract. After
@@ -104,13 +148,15 @@ supplies canonical follow-up. Both ancillary columns are accounted for without
 copying their content into canonical records. PDF text fragments retain printed
 word boundaries and adjacent fragments can reconstruct a split word.
 
-The confirmed seven-column template also has a paired secondary heading:
+The confirmed seven-column template can also have a paired secondary heading:
 exact `Class` beneath terminal Medication, and an opaque parenthesized
 two-word/equal-sign/unsigned-integer descriptor beneath Administered Date.
 Recognition requires the complete descriptor inside the Date band, centered
 under that heading, within 24 points below the main headings, and on the same
 baseline as Class. Each alphabetic word is bounded to 24 letters and the
-integer to nine decimal digits. Both original item IDs are accounted for;
+integer to nine decimal digits. A standalone bounded Date descriptor is also
+supported without a Class caption or terminal Medication heading. When Class
+is present its matching Date descriptor is required. All original caption IDs are accounted for;
 every other item in the extended heading band rejects, including body fields
 on a resident-continuation page. The exact normalized descriptor and its
 presence bind the internal cross-page signature. Its words and integer have

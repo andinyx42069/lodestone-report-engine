@@ -57,6 +57,8 @@ type OrderListingSourceRow = {
   residentName: string;
   residentKey: string;
   orderSummary: string;
+  /** Exact opaque printed identifier when an owned PDF Order ID cell exists. */
+  orderId?: string;
   orderCategory: string;
   orderStatus: string;
   revisionDate: string;

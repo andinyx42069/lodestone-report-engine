@@ -152,8 +152,11 @@ function readHeader(items: Item[], lines: Line[], page: BehaviorPdfGeometryPage,
     item.y > mainEnd + 3 && item.y <= mainEnd + 24 && item.x >= columns[1].x - 8 &&
     item.x + item.width <= columns[2].x - 8 &&
     Math.abs(item.x + item.width / 2 - columns[1].x - columns[1].width / 2) <= 4);
-  if (classCaptions.length > 1 || dateCaptions.length > 1 || classCaptions.length !== dateCaptions.length ||
-    (dateCaptions.length && Math.abs(dateCaptions[0].y - classCaptions[0].y) > 3)) { fail('column-caption-unresolved'); return undefined; }
+  // A bounded Date caption is an independent printed heading role. Class, when
+  // present, still needs its own aligned Date caption. Every extra-band item
+  // remains source-ID accounted; the opaque text has no clinical meaning.
+  if (classCaptions.length > 1 || dateCaptions.length > 1 || classCaptions.length > dateCaptions.length ||
+    (classCaptions.length && Math.abs(dateCaptions[0].y - classCaptions[0].y) > 3)) { fail('column-caption-unresolved'); return undefined; }
   const captions = [...classCaptions, ...dateCaptions];
   const end = Math.max(mainEnd, ...captions.map(item => item.y));
   const top = Math.min(...allColumns.map(item => item.y));
@@ -194,9 +197,14 @@ function readHeader(items: Item[], lines: Line[], page: BehaviorPdfGeometryPage,
   // visual row can append an unrelated title/timestamp to an inline ID value.
   const identityParts = metadataItems.map(item => readIdentityFields(item.text));
   const fields = { ids: identityParts.flatMap(part => part.ids), codes: identityParts.flatMap(part => part.codes), users: identityParts.flatMap(part => part.users), blankNumbers: identityParts.reduce((sum, part) => sum + part.blankNumbers, 0), invalid: identityParts.some(part => part.invalid) };
-  if (fields.invalid || new Set(fields.ids).size > 1 || fields.users.length > 1 || fields.blankNumbers > 1 ||
+  if (fields.invalid || new Set(fields.ids).size > 1 || new Set(fields.codes).size > 1 || fields.users.length > 1 || fields.blankNumbers > 1 ||
     (fields.blankNumbers && (!horizontal || fields.codes.length !== 1 || fields.users.length !== 1))) { fail('header-identity-conflict'); return undefined; }
+  // The joined visual header can place unrelated Page/clock text after an
+  // empty Number slot. Exact printed identity fields override that display
+  // reconstruction; an explicitly blank Number cannot acquire such a value.
+  if (fields.blankNumbers) delete metadata.facilityId;
   if (fields.ids.length) metadata.facilityId = fields.ids[0];
+  if (fields.codes.length) metadata.facilityCode = fields.codes[0];
   const user = fields.users[0];
   const facilityLines = metadataLines.filter(line => /^(?:Facility(?: Name)?|Building)\s*:/i.test(line.text));
   if (facilityLines.some(line => !/^(?:Facility(?: Name)?|Building)\s*:\s*\S/i.test(line.text)) ||
@@ -225,7 +233,7 @@ function readHeader(items: Item[], lines: Line[], page: BehaviorPdfGeometryPage,
   if (facilities.length && !parseReportMetadata(facilities.map(line => line.text).join('\n')).facility) { fail('facility-conflict'); return undefined; }
   for (const line of findFooterLines(items, columns, end)) {
     const footerFields = readIdentityFields(line.text);
-    if (footerFields.invalid || footerFields.blankNumbers || footerFields.ids.some(code => code !== metadata.facilityId) || footerFields.users.some(value => value !== user)) { fail('footer-identity-conflict'); return undefined; }
+    if (footerFields.invalid || footerFields.blankNumbers || footerFields.ids.some(id => id !== metadata.facilityId) || footerFields.codes.some(code => code !== metadata.facilityCode) || footerFields.users.some(value => value !== user)) { fail('footer-identity-conflict'); return undefined; }
     for (const footerPage of line.text.matchAll(/(?:^|\s)Page\s+(\d+)\s+of\s+(\d+)(?=\s+(?:User|Facility)\b|$)/gi)) {
       if (Number(footerPage[1]) !== page.pageNumber || Number(footerPage[2]) !== pageCount) { fail('page-footer-conflict'); return undefined; }
     }
@@ -289,7 +297,7 @@ function validateHeaderRegion(items: Item[], metadata: ReportMetadata, title: It
   return items.every(item => {
     if (item === title || item === slot || pageItems.has(item)) return true;
     const field = readIdentityFields(item.text);
-    if (!field.invalid && (field.ids.length || field.users.length)) return true;
+    if (!field.invalid && (field.ids.length || field.codes.length || field.users.length)) return true;
     if (item.y < title.y - 3 && item.text === metadata.facility) return true;
     if (/^(?:Facility(?: Name)?|Building)\s*:/i.test(item.text) && parseReportMetadata(item.text).facility === metadata.facility) return true;
     const range = rangeOf(item.text.replace(/^(?:Date Range|Effective Date Range|Report Date Range|Report Period|Period)\s*:\s*/i, ''));
@@ -347,7 +355,8 @@ function readIdentityFields(text: string): { ids: string[]; codes: string[]; use
     if (/^User$/i.test(field[1])) { if (!value) invalid = true; users.push(value); }
     else {
       if (!value && /^Facility\s*#\s*:\s*$/i.test(text)) { blankNumbers++; continue; }
-      if (!/^[A-Za-z0-9._-]+$/.test(value)) invalid = true; ids.push(value); if (/Code$/i.test(field[1])) codes.push(value);
+      if (!/^[A-Za-z0-9._-]+$/.test(value)) invalid = true;
+      if (/Code$/i.test(field[1])) codes.push(value); else ids.push(value);
     }
   }
   return { ids, codes, users, blankNumbers, invalid };
@@ -370,6 +379,12 @@ function readColumns(items: Item[], header: Header, page: BehaviorPdfGeometryPag
   const bottom = footerLines.length ? Math.min(...footerLines.map(line => line.y)) : page.height;
   const body = items.filter(item => item.y > header.end + 2 && item.y < bottom - 2);
   if (items.some(item => item.y >= bottom - 2 && !footerIds.has(item.id))) fail('unknown-footer');
+  const fencedRows = readFencedRows(body, header, page, bottom);
+  if (fencedRows) {
+    const last = fencedRows[fencedRows.length - 1];
+    context.resident = { name: last.residentName, key: last.residentKey };
+    return fencedRows;
+  }
   const edges = columns.map(item => item.x - 8), left = edges[0];
   const residentItems = body.filter(item => item.x < left);
   const residentLines = toLines(residentItems);
@@ -413,6 +428,143 @@ function readColumns(items: Item[], header: Header, page: BehaviorPdfGeometryPag
   serialization.finish();
   if (anchors.length) { const last = RESIDENT.exec(anchors[anchors.length - 1].text)!; context.resident = { name: collapseWhitespace(last[1]), key: last[2] }; }
   return rows;
+}
+
+/** Closed full-table fill paths provide candidate row fences, never rows by
+ * themselves. Every nonempty fill/gap band must own one complete explicit
+ * Resident and all of its typed doses; Schedule ownership is checked below.
+ * This profile needs no baseline carry, raw-cell sorting or field borrowing.
+ */
+function readFencedRows(body: Item[], header: Header, page: BehaviorPdfGeometryPage, bottom: number): PrnSourceRow[] | undefined {
+  const epsilon = 0.05, groups = new Map<string, BehaviorPdfGeometryPage['segments']>();
+  const ids = new Set<string>();
+  for (const segment of page.segments) {
+    if (typeof segment.id !== 'string' || !segment.id.trim() || ids.has(segment.id) || segment.pageNumber !== page.pageNumber ||
+      ![segment.opIndex, segment.pathIndex, segment.x1, segment.y1, segment.x2, segment.y2, segment.lineWidth].every(Number.isFinite) ||
+      !Number.isInteger(segment.opIndex) || !Number.isInteger(segment.pathIndex) || segment.lineWidth < 0) return undefined;
+    ids.add(segment.id);
+    const key = segment.opIndex + ':' + segment.pathIndex, group = groups.get(key) ?? [];
+    group.push(segment); groups.set(key, group);
+  }
+  if (!body.length) return undefined;
+  const left = Math.min(...body.map(item => item.x)), right = Math.max(...body.map(item => item.x + item.width));
+  const rectangles: Array<{ top: number; bottom: number }> = [];
+  for (const group of groups.values()) for (let at = 0; at < group.length; at += 4) {
+    const edges = group.slice(at, at + 4);
+    if (edges.length !== 4 || edges.some(edge => edge.stroked)) continue;
+    const points = edges.flatMap(edge => [[edge.x1, edge.y1], [edge.x2, edge.y2]]);
+    const x0 = Math.min(...points.map(point => point[0])), x1 = Math.max(...points.map(point => point[0]));
+    const y0 = Math.min(...points.map(point => point[1])), y1 = Math.max(...points.map(point => point[1]));
+    if (x0 > left + epsilon || x1 < right - epsilon || x1 - x0 <= epsilon || y1 - y0 <= epsilon || y0 <= header.end + 2 || y1 >= bottom - 2) continue;
+    if (!edges.every((edge, index) => {
+      const next = edges[(index + 1) % 4];
+      return Math.abs(edge.x2 - next.x1) <= epsilon && Math.abs(edge.y2 - next.y1) <= epsilon &&
+        ((Math.abs(edge.y1 - edge.y2) <= epsilon && [y0, y1].some(y => Math.abs(edge.y1 - y) <= epsilon) && Math.abs(Math.abs(edge.x2 - edge.x1) - (x1 - x0)) <= epsilon) ||
+         (Math.abs(edge.x1 - edge.x2) <= epsilon && [x0, x1].some(x => Math.abs(edge.x1 - x) <= epsilon) && Math.abs(Math.abs(edge.y2 - edge.y1) - (y1 - y0)) <= epsilon));
+    })) continue;
+    rectangles.push({ top: y0, bottom: y1 });
+  }
+  if (!rectangles.length || rectangles.some((rectangle, index) => rectangles.some((other, otherIndex) => index !== otherIndex &&
+    Math.max(rectangle.top, other.top) < Math.min(rectangle.bottom, other.bottom) - epsilon))) return undefined;
+  const boundaries = [...new Set([header.end + 2, ...rectangles.flatMap(rectangle => [rectangle.top, rectangle.bottom]), bottom - 2])].sort((a, b) => a - b);
+  const bands = boundaries.slice(0, -1).map((top, index) => ({ top, bottom: boundaries[index + 1], items: [] as Item[] }));
+  for (const item of body) {
+    const matches = bands.filter(band => item.y > band.top + epsilon && item.y < band.bottom - epsilon && item.y - item.height >= band.top - epsilon);
+    if (matches.length !== 1) return undefined;
+    matches[0].items.push(item);
+  }
+  return readEndSerializedFencedCells(body, header, bands);
+}
+
+/** Every physical dose has an explicit Resident. Complete independent cells
+ * stand alone. In the supported end-serialized profile, a complete retained
+ * Schedule source cell closes consecutive empty Schedule dosebands for that
+ * same explicit Resident. Every segment ends in its own complete source cell;
+ * trailing doses, partial fields and cross-Resident sharing are unresolved.
+ */
+function readEndSerializedFencedCells(body: Item[], header: Header, bands: Array<{ top: number; bottom: number; items: Item[] }>): PrnSourceRow[] | undefined {
+  const columns = header.columns!, edges = columns.map(column => column.x - 8);
+  const isSchedule = (item: Item): boolean => item.x >= edges[0] && item.x < (header.orderStatus ? header.orderStatus.x - 8 : edges[1]);
+  const groups: Array<{ resident: RegExpExecArray; bands: typeof bands; items: Item[] }> = [];
+  for (const band of bands) {
+    if (!band.items.length) continue;
+    const residentItems = band.items.filter(item => item.x < edges[0]), anchors = readResidentAnchors(toLines(residentItems));
+    if (anchors?.length !== 1 || anchors[0].sourceIds.length !== residentItems.length) return undefined;
+    const resident = RESIDENT.exec(anchors[0].text)!, previous = groups[groups.length - 1];
+    if (previous && previous.resident[1] === resident[1] && previous.resident[2] === resident[2]) { previous.bands.push(band); previous.items.push(...band.items); }
+    else groups.push({ resident, bands: [band], items: [...band.items] });
+  }
+  const rawRuns: Item[][] = [];
+  for (let index = 0; index < body.length;) {
+    if (!isSchedule(body[index])) { index++; continue; }
+    const run: Item[] = []; while (index < body.length && isSchedule(body[index])) run.push(body[index++]);
+    rawRuns.push(run);
+  }
+  const rows: PrnSourceRow[] = [];
+  for (const group of groups) {
+    const cells = group.bands.map(band => band.items.filter(isSchedule)), sources = cells.map(readCompleteScheduleCell);
+    const assignedSources: string[][] = [];
+    let first = 0;
+    for (const [index, cell] of cells.entries()) {
+      const source = sources[index];
+      if (!source) { if (cell.length) return undefined; continue; }
+      if (index > first) {
+        const ids = new Set(cell.map(item => item.id)), matching = rawRuns.filter(run => run.some(item => ids.has(item.id)));
+        if (matching.length !== 1 || matching[0].length !== cell.length || !matching[0].every(item => ids.has(item.id))) return undefined;
+      }
+      for (let position = first; position <= index; position++) assignedSources[position] = source;
+      first = index + 1;
+    }
+    if (first !== group.bands.length) return undefined;
+    for (const [bandIndex, band] of group.bands.entries()) {
+      const source = assignedSources[bandIndex];
+      const dates = toLines(band.items.filter(item => item.x >= edges[1] && item.x < edges[2]));
+      if (!dates.length || dates.some(date => !stampOf(date.text))) return undefined;
+      const authors = band.items.filter(item => item.x >= edges[2] && item.x < edges[3]);
+      const followup = band.items.filter(item => item.x >= edges[3] && item.x < (header.medication ? header.medication.x - 8 : Infinity));
+      for (const cell of [authors, followup]) {
+        const assigned = dates.flatMap((date, index) => cell.filter(item => item.y >= date.y - 3 && item.y < (dates[index + 1]?.y ?? band.bottom) - 3));
+        if (assigned.length !== cell.length || new Set(assigned.map(item => item.id)).size !== cell.length) return undefined;
+      }
+      for (const [index, date] of dates.entries()) {
+        const end = dates[index + 1]?.y ?? band.bottom;
+        const field = (items: Item[]): string[] => toLines(items.filter(item => item.y >= date.y - 3 && item.y < end - 3)).map(line => line.text);
+        const row = sourceRow(group.resident, source, [date.text], field(authors), field(followup), rows.length + 1);
+        if (!row) return undefined;
+        rows.push(row);
+      }
+    }
+  }
+  return rows.length ? rows : undefined;
+}
+
+function readCompleteScheduleCell(items: Item[]): string[] | undefined {
+  const lines = toLines(items), markers: Array<{ first: number; last: number; prefix: string; value: string }> = [];
+  for (let index = 0; index < lines.length; index++) {
+    const start = /\bEffective(?= Start\b|$)/i.exec(lines[index].text);
+    if (!start) continue;
+    for (let length = 1; length <= 3 && index + length <= lines.length; length++) {
+      const parts = lines.slice(index, index + length);
+      if (parts.some((line, part) => Math.abs(line.items[0].x - parts[0].items[0].x) > 4 ||
+        (part > 0 && (line.y - parts[part - 1].y <= 3 || line.y - parts[part - 1].y > 24)))) break;
+      const labels = parts.map((line, part) => part ? line.text : line.text.slice(start.index));
+      if (labels.slice(0, -1).some(text => text.includes(':')) || !/:\s*\S/.test(labels[labels.length - 1])) continue;
+      const field = /^Effective Start Date:\s*(.+)$/i.exec(labels.join(' '));
+      if (!field || !validOrderIdentityScalar(field[1])) continue;
+      markers.push({ first: index, last: index + length - 1, prefix: lines[index].text.slice(0, start.index).trim(), value: field[1] });
+      index += length - 1; break;
+    }
+  }
+  if (markers.length !== 1) return undefined;
+  const marker = markers[0], source = lines.slice(0, marker.first).map(line => line.text);
+  if (marker.prefix) source.push(marker.prefix);
+  if (!source.length) return undefined;
+  // The one typed field can be inside its independently fenced cell. Retain
+  // every ordinary Schedule line below it too. The older unfenced parser's
+  // field-final and source-run guards are deliberately unchanged.
+  source.push(...lines.slice(marker.last + 1).filter(line => !/^(?:Active|Inactive|Discontinued|On hold)$/i.test(line.text)).map(line => line.text));
+  if (source.some(text => /(?:\bEffective Start\b|\bEffective$|^Start$|^Start Date\b|^Date\s*:)/i.test(text) || /^(?:Active|Inactive|Discontinued|On hold)$/i.test(text))) return undefined;
+  return [...source, `Effective Start Date: ${marker.value}`];
 }
 
 function serializedCellGuard(body: Item[], header: Header, page: BehaviorPdfGeometryPage, fail: (code: string) => void): { validate: (cell: CellCandidate) => boolean; finish: () => void } {

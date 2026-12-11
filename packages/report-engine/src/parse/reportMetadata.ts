@@ -4,6 +4,9 @@ import { parseCsv, normalizeHeader } from './csv.js';
 export interface ReportMetadata {
   facility?: string;
   facilityId?: string;
+  /** Facility Code is a separate printed namespace from Facility #/Number/ID. */
+  facilityCode?: string;
+  facilityIdentifiersConflict?: true;
   runDate?: string;
   coverage?: { from: string; to: string };
 }
@@ -21,14 +24,16 @@ const DATE = '(?:\\d{1,2}/\\d{1,2}/\\d{4}|\\d{4}-\\d{2}-\\d{2}|(?:Jan(?:uary)?|F
  * callers may use that authoritative geometry identity beside this function.
  */
 export function parseReportMetadata(text: string, options: ReportMetadataOptions = {}): ReportMetadata {
-  const facilities: string[] = [], facilityIds: string[] = [], runDates: string[] = [];
+  const facilities: string[] = [], facilityIds: string[] = [], facilityCodes: string[] = [], runDates: string[] = [];
   const ranges: Array<{ from: string; to: string }> = [];
   const lines = text.split(/\r?\n/).map(collapseWhitespace).filter(Boolean);
   for (const [index, line] of lines.entries()) {
-    const facility = /^(?:Facility(?: Name)?|Building)\s*:\s*(.+?)(?=\s+Facility\s*(?:#|ID)\s*:|$)/i.exec(line);
+    const facility = /^(?:Facility(?: Name)?|Building)\s*:\s*(.+?)(?=\s+Facility\s*(?:#|ID|Number|Code)\s*:|$)/i.exec(line);
     if (facility?.[1]) facilities.push(facility[1]);
-    const facilityId = /\bFacility\s*(?:#|ID|Number)\s*:\s*([A-Za-z0-9._-]+)/i.exec(line);
+    const facilityId = /\bFacility\s*(?:#|ID|Number)\s*:\s*((?!Facility\s*(?:Code|#|ID|Number)\s*:|User\s*:|Page\s+\d+\s+of\s+\d+\b)[A-Za-z0-9._-]+)/i.exec(line);
     if (facilityId?.[1]) facilityIds.push(facilityId[1]);
+    if (/^(?:Facility(?: Name)?|Building|Facility\s*(?:Code|#|ID|Number)|User)\s*:/i.test(line))
+      for (const code of line.matchAll(/\bFacility\s*Code\s*:\s*((?!Facility\s*(?:Code|#|ID|Number)\s*:|User\s*:|Page\s+\d+\s+of\s+\d+\b)[A-Za-z0-9._-]+)/gi)) facilityCodes.push(code[1]);
     const run = new RegExp(`^(?:Run Date(?:/Time)?|Report Date(?:/Time)?|Report Generated(?: At)?|Generated(?: At| On)?|Run On)\\s*:\\s*(${DATE})`, 'i').exec(line);
     if (run?.[1]) runDates.push(isoDate(run[1]));
     const range = new RegExp(`^(?:Date Range|Effective Date Range|Report Date Range|Report Period|Period)\\s*:\\s*(${DATE})\\s*(?:-|\\u2013|to|through)\\s*(${DATE})`, 'i').exec(line);
@@ -49,19 +54,22 @@ export function parseReportMetadata(text: string, options: ReportMetadataOptions
   const {header, rows} = parseCsv(text);
   const columns = new Map(header.map(x => [normalizeHeader(x).replace(/\s+/g,''), x]));
   const col = (...names: string[]): string | undefined => names.map(x=>columns.get(x)).find(Boolean);
-  const facilityCol=col('facility','facilityname','building'), facilityIdCol=col('facilityid','facilitynumber','facility#');
+  const facilityCol=col('facility','facilityname','building'), facilityIdCol=col('facilityid','facilitynumber','facility#'), facilityCodeCol=col('facilitycode');
   const runCol=col('reportdate','rundate','reportgeneratedat'), fromCol=col('coveragefrom','reportfrom','startdate'), toCol=col('coverageto','reportto','enddate');
   for (const row of rows) {
     if(facilityCol && row[facilityCol]) facilities.push(collapseWhitespace(row[facilityCol]));
     if(facilityIdCol && row[facilityIdCol]) facilityIds.push(collapseWhitespace(row[facilityIdCol]));
+    if(facilityCodeCol && row[facilityCodeCol]) facilityCodes.push(collapseWhitespace(row[facilityCodeCol]));
     if(runCol && row[runCol]) runDates.push(isoDate(row[runCol]));
     if(fromCol && toCol && row[fromCol] && row[toCol]) ranges.push({from:isoDate(row[fromCol]),to:isoDate(row[toCol])});
   }
   const result: ReportMetadata={};
   const one=(values:string[])=>{ const unique=[...new Set(values)]; return unique.length===1 && unique[0] ? unique[0] : undefined; };
-  const facility=one(facilities), facilityId=one(facilityIds), runDate=one(runDates);
+  const facility=one(facilities), facilityId=one(facilityIds), facilityCode=one(facilityCodes), runDate=one(runDates);
   if(facility) result.facility=facility;
   if(facilityId) result.facilityId=facilityId;
+  if(facilityCode) result.facilityCode=facilityCode;
+  if(new Set(facilityIds).size>1 || new Set(facilityCodes).size>1) result.facilityIdentifiersConflict=true;
   if(runDate) result.runDate=runDate;
   const uniqueRanges=[...new Set(ranges.map(x=>x.from && x.to && x.from<=x.to ? `${x.from}|${x.to}` : ''))];
   if(uniqueRanges.length===1 && uniqueRanges[0]) {

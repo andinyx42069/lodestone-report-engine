@@ -1,6 +1,6 @@
 {
   "formatVersion": 1,
-  "engineVersion": "0.1.15",
+  "engineVersion": "0.1.16",
   "scope": "engine-and-pdf-reader-only",
   "privateGitHistoryIncluded": false,
   "files": {
@@ -33,12 +33,12 @@
       "sha256": "04099ac0de04fcbcc82b48609725d0d172ba17c50ba9c95e0ad729cfbbf0b057"
     },
     "docs/ORDER-GEOMETRY.md": {
-      "bytes": 7822,
-      "sha256": "1ec16ac86970073c749155295bee6d3798f0bee875092987f249658b591d08ae"
+      "bytes": 13664,
+      "sha256": "07f363948df6017951ccf31be757ae56959c4b51fdff8049dc89d003352eac11"
     },
     "docs/PRN-GEOMETRY.md": {
-      "bytes": 9169,
-      "sha256": "ab2f8376f8881904873d0c090425543ea94c33bfd9179f2dfa4132bda3d840ee"
+      "bytes": 12319,
+      "sha256": "d91c3114841042c5e2d11681fbdfdf26628326d181144847dc8e5756fbd08080"
     },
     "docs/VERIFICATION.md": {
       "bytes": 1987,
@@ -46,11 +46,11 @@
     },
     "package-lock.json": {
       "bytes": 9816,
-      "sha256": "14a1c674535e83448b0a6e52ae313dcca1d831bf29e83f1df3f7e2a478942467"
+      "sha256": "a1a46eef6946a560038d0956d5c4792299d2676109dff28a5a5d0299394582db"
     },
     "package.json": {
       "bytes": 964,
-      "sha256": "adbe7bc55565808e7c836de8b37b1c32f8628c7a698766756e786798a188ce54"
+      "sha256": "061f822defa3e2baa3166d2b38846098aef07b5de3f6ed9ead6e282166b0c3c2"
     },
     "packages/pdf-reader/package.json": {
       "bytes": 810,
@@ -102,7 +102,7 @@
     },
     "packages/report-engine/package.json": {
       "bytes": 958,
-      "sha256": "dc417580359d00756b2aeb95a5de9efc31d6ecf1a526708992ff70040566d565"
+      "sha256": "ee25038813ca4f90779232acb4dc4992e8af06274d6e149a61fd11fb96334c45"
     },
     "packages/report-engine/src/data/psychotropics.ts": {
       "bytes": 5430,
@@ -169,24 +169,24 @@
       "sha256": "876175961c2b6c26333bcfdde181623fdcf76e71971210bb3588aa1928ac9c6d"
     },
     "packages/report-engine/src/parse/orderGeometry.ts": {
-      "bytes": 25296,
-      "sha256": "c62897b8e672329f18e4989bf01d8d1d554b7f154f2c92c0df5229cb4a9ec06b"
+      "bytes": 56111,
+      "sha256": "338afcce7f79cc1898a4871dc1ba11d9b40fb8c3f3faec53ffe676a65ff02608"
     },
     "packages/report-engine/src/parse/orders.ts": {
-      "bytes": 22270,
-      "sha256": "ae0da8fd4d06e6f433419d2ea1fb7945fc131e2f4db165d0335e9aa0cd560027"
+      "bytes": 22371,
+      "sha256": "3c9d85cef0cfd185a11e6c8880b768c6cea8e2ddd2f49675a97942aa72adc925"
     },
     "packages/report-engine/src/parse/prnGeometry.ts": {
-      "bytes": 45006,
-      "sha256": "69282ce0d971b997e228690a004df3b734e0ad4ec9d640501ac375a384dda744"
+      "bytes": 55522,
+      "sha256": "7a5c5ebceaab01cf638d1ee912ece31c021f3980669deb04f40bc98413c00ebd"
     },
     "packages/report-engine/src/parse/prnMedicationAudit.ts": {
       "bytes": 11216,
       "sha256": "8cbad929d5db4995671c953963eef527ae6194b1da9297ea8391af37ff289f33"
     },
     "packages/report-engine/src/parse/reportMetadata.ts": {
-      "bytes": 5512,
-      "sha256": "3f1bb0040554215a03ca94767cd48e245b5008493c2c225a271ebaa94d4eb1d9"
+      "bytes": 6397,
+      "sha256": "1c002c4c684c8a4a5ae47f733c716ae54d00d9db2ad4d4a7ecfa8d12c4201437"
     },
     "packages/report-engine/src/parse/shiftSummary.ts": {
       "bytes": 37076,
@@ -260,21 +260,45 @@
       "bytes": 1677,
       "sha256": "b06d273ced4c914bb422129b2504266c2ba453ac77e0d502dab5a3afc6c1de47"
     },
+    "packages/report-engine/test/run-facility-identifiers-v16.mjs": {
+      "bytes": 2425,
+      "sha256": "26a5e5c09dc9c86f12645d42d4cdbbd36e8bc9d07052d75de80503e9d9b56294"
+    },
     "packages/report-engine/test/run-order-v15-geometry.mjs": {
-      "bytes": 13142,
-      "sha256": "bc42785bd127092c97cbd607e05702e83ccf7bef15cff9dfd66bed709b19fff4"
+      "bytes": 13670,
+      "sha256": "eba25ee50c1e01810e16f7d601b4579eda92e351170a529bd74b3d8813440fb0"
     },
     "packages/report-engine/test/run-order-v15-pdf.mjs": {
-      "bytes": 6152,
-      "sha256": "949d776b8dda2c8bd167d8073715f4c9632670516bb58dd6c561a4541b4d50a0"
+      "bytes": 6290,
+      "sha256": "7edcc94abda9e593ccfece918704c77f602eab19870daf953dd0649c7704d7e4"
+    },
+    "packages/report-engine/test/run-order-v16-reviewed-layout.mjs": {
+      "bytes": 6769,
+      "sha256": "ee91c23ccb1011ac26002ca7737486651c1fedb9b5846579347a8b8a13f9fc1b"
+    },
+    "packages/report-engine/test/run-order-v16-source-cycles.mjs": {
+      "bytes": 11882,
+      "sha256": "1498081af9c287b2f1140eaafb77e73dcc0451f8aca46f1d9e61ed4da1a3b969"
+    },
+    "packages/report-engine/test/run-order-v16-source-identity.mjs": {
+      "bytes": 5517,
+      "sha256": "254d85e587f0a3689632cb99bbf54dc717fcc4b2d4ee8b0721ab3131c2ec7a3d"
     },
     "packages/report-engine/test/run-prn-v14-geometry.mjs": {
-      "bytes": 53055,
-      "sha256": "7e3e244692098a03f3ca557fe0febe1d5f88c078899622076d78c72ca6aa0bb9"
+      "bytes": 53476,
+      "sha256": "28f3998920ae67a45c4a795ceb37e79b1f693dac4662ebb87263125cb0c2413d"
     },
     "packages/report-engine/test/run-prn-v14-pdf.mjs": {
       "bytes": 11239,
       "sha256": "4af8340ce55a9c0345d8b4689196dc22462fd52b8374c3ab39933be071c4cad9"
+    },
+    "packages/report-engine/test/run-prn-v16-compatibility.mjs": {
+      "bytes": 6029,
+      "sha256": "ebf1e84e5bd78396d0e46afd5efb0b348987db8f23203639e2f1a36c86296091"
+    },
+    "packages/report-engine/test/run-prn-v16-fenced.mjs": {
+      "bytes": 9180,
+      "sha256": "40b56aeac508d85318f1700155349eacf68fd9b503faa2aa88ad766d1ce625a3"
     },
     "packages/report-engine/test/synthetic-behavior-v1.mjs": {
       "bytes": 8581,
@@ -288,21 +312,25 @@
       "bytes": 16587,
       "sha256": "7e0a9a46cacbe8b3494c7da2085599b405e40475196381a159d7c1a9691f7c7f"
     },
+    "packages/report-engine/test/synthetic-prn-v16.mjs": {
+      "bytes": 5545,
+      "sha256": "311e8119e8c185bd84476a856ca8d9ca7fe742509f0a06841e5c7cd3f0c15360"
+    },
     "packages/report-engine/tsconfig.json": {
       "bytes": 277,
       "sha256": "d661ccfd618ab5b7d81500ccff602736def03faa23af134b79d14743b45885f9"
     },
     "PROVENANCE.json": {
-      "bytes": 19705,
-      "sha256": "1b188e0aa95be544316fe8b8acc059e242a0b98e2419df2dcafc541407b323a4"
+      "bytes": 20200,
+      "sha256": "823cc6cd7914790b67be29490d88610dcbf7810cb0d681f9e0e7eb680e072aae"
     },
     "README.md": {
-      "bytes": 3565,
-      "sha256": "e336de4da6aefcf677ec0e1089ac1841627ca242fd768809d3756fbd9b409276"
+      "bytes": 4104,
+      "sha256": "8863bf12e1f3427b4f9f24ec64ab3336e3ec5740a10a2d8813c8b9f2feb55efd"
     },
     "releases/report-engine-artifacts.json": {
-      "bytes": 732,
-      "sha256": "20940865ab52f793d55981963da40cbdb34143d0925fb62691d6d38f839fe8b2"
+      "bytes": 968,
+      "sha256": "c836c4392062fac1c4c92ec466ba80dafb4bf6106b29ce469a3e52f59d9598f9"
     },
     "releases/report-engine/andinyx42069-report-engine-0.1.13.tgz": {
       "bytes": 111528,
@@ -315,6 +343,10 @@
     "releases/report-engine/andinyx42069-report-engine-0.1.15.tgz": {
       "bytes": 130412,
       "sha256": "f7f08b396048a404f444b1328da4c3e0b6f71f63d2ac389e4ee14ca1e94f8c5f"
+    },
+    "releases/report-engine/andinyx42069-report-engine-0.1.16.tgz": {
+      "bytes": 139114,
+      "sha256": "39c53b892f8d02a6d0f310863b49eab6180130d40f81ffcad15c10d825e1a6de"
     },
     "scripts/check-engine-boundary.mjs": {
       "bytes": 1056,
