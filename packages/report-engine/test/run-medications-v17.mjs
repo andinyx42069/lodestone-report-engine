@@ -25,7 +25,7 @@ for (const word of ['antipsychotic', 'antidepressant', 'antianxiety', 'hypnotic'
 }
 for (const name of ['divalproex','valproic acid','valproate','carbamazepine','lamotrigine','oxcarbazepine']) {
   assert.equal(classifyPsychotropic(`${name} 125 MG`), '', 'no printed purpose');
-  for (const purpose of ['seizure disorder','epilepsy','bipolar disorder and seizure disorder']) assert.equal(classifyPsychotropic(`${name} 125 MG for ${purpose}`), '');
+  for (const purpose of ['seizure disorder','epilepsy','bipolar disorder and seizure disorder']) assert.equal(classifyPsychotropic(`${name} 125 MG for ${purpose}`), purpose.includes('bipolar') ? 'mood stabilizer' : '');
   for (const purpose of ['mood','behavior','bipolar','agitation','aggression','psychosis','schizoaffective','dementia','depression']) {
     assert.equal(classifyPsychotropic(`${name} 125 MG related to ${purpose}`), 'mood stabilizer');
   }
@@ -43,7 +43,7 @@ for (const strength of ['50 MG','25 MG']) {
 }
 assert.equal(parseMedicationDetails('Ativan 0.5 MG').medicationKey, parseMedicationDetails('LORazepam 0.5 MG').medicationKey);
 assert.equal(parseMedicationDetails('QUEtiapine Fumarate Tablet 25 MG (Seroquel)').medicationName, 'QUEtiapine');
-assert.equal(parseOrderMedicationDetails('Lorazepam as needed, review in 10 mg', 'Pharmacy').psychotropicClass, '', 'unrelated later value is not printed strength');
+assert.equal(parseOrderMedicationDetails('Lorazepam as needed, review in 10 mg', 'Pharmacy').psychotropicClass, 'antianxiety', '0.1.18 retains the first printed strength when no adjacent strength exists');
 
 // All positioned profiles apply the same gate without changing source cell ownership.
 for (const variant of ['basic','with-id','with-order-date']) {

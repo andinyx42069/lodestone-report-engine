@@ -1,6 +1,6 @@
 {
   "formatVersion": 1,
-  "engineVersion": "0.1.17",
+  "engineVersion": "0.1.18",
   "scope": [
     "packages/report-engine",
     "packages/pdf-reader"
@@ -13,18 +13,18 @@
   "privateGitAncestorsIncluded": false,
   "package": {
     "name": "@andinyx42069/report-engine",
-    "version": "0.1.17",
-    "recoveryFile": "releases/report-engine/andinyx42069-report-engine-0.1.17.tgz",
-    "bytes": 139822,
-    "sha256": "75ec71d228ed6182d50bb2e5544df2d3d94614132221445e2e145af6e544913a",
+    "version": "0.1.18",
+    "recoveryFile": "releases/report-engine/andinyx42069-report-engine-0.1.18.tgz",
+    "bytes": 140131,
+    "sha256": "3071abd5a22f1f43537d660f1752b487a14e39b8b64b4b7ce18f976d3526a385",
     "members": 59,
     "originalPackageMetadataPreserved": false,
-    "packageMetadataDelta": "Version advances to 0.1.17. Repository, registry/access policy and other package metadata remain unchanged.",
+    "packageMetadataDelta": "Version advances to 0.1.18. Repository, registry/access policy and other package metadata remain unchanged.",
     "registryPublication": "Pending at source-snapshot preparation; verification does not publish a registry package. Consult the external release record."
   },
   "pdfReaderPdfJs": "6.5.438",
   "licenseStatus": "No engine license declaration was found in the accepted original tag. This export adds no engine license grant.",
-  "wrapperChanges": "Version 0.1.17 requires medication strength and Pharmacy classification when Order Category is present; matches the first printed drug name; and adds the specifically requested indication-sensitive mood stabilizer and hydroxyzine rules and other psychotropic Nuedexta classification. Source-cell geometry, Behavior parsing, PRN observation schema, PDF reader 0.1.1 and PDF.js 6.5.438 remain unchanged.",
+  "wrapperChanges": "Version 0.1.18 adds the four requested mood-stabilizer brand aliases, a first-printed-strength fallback when no adjacent matched-name strength is available, and psychiatric-indication precedence over co-listed non-psychiatric indications. The exported pure firstPrintedMedicationStrength helper lets applications test retained order text. Physical source geometry, canonical observation schemas, PDF reader 0.1.1 and PDF.js 6.5.438 remain unchanged.",
   "upstreamFiles": [
     {
       "path": "packages/pdf-reader/src/browser.ts",
@@ -274,7 +274,7 @@
     }
   ],
   "publicRepository": "https://github.com/andinyx42069/lodestone-report-engine",
-  "snapshotTag": "report-engine-v0.1.17",
+  "snapshotTag": "report-engine-v0.1.18",
   "snapshotIdentity": "Engine-only history extends the clean 0.1.13 root. Original private ancestors are excluded; actual release commit and annotated tag objects belong in the external release record.",
   "cleanSnapshotBaselineCommit": "91445dcad3e1b49c18c487149d736c46de666d17",
   "modifiedUpstreamFiles": [
@@ -288,7 +288,7 @@
       },
       "current": {
         "bytes": 958,
-        "sha256": "55edad6e9568bc35e7b73133df113802f96fc55ac186295b75b010d46823df1a"
+        "sha256": "df6f29ac8b904d36e6c059d75d279ce95f995887ca0451f1ff48ca2b27d8e399"
       }
     },
     {
@@ -391,8 +391,8 @@
         "origin": "git:68c9e8a1b7e3c952be5cb62e75c618e2b7424f9b:packages/report-engine/src/data/psychotropics.ts"
       },
       "current": {
-        "bytes": 6834,
-        "sha256": "8ca147a3050ee4435f05f0812c7c7b8c3ee8c108485e0c39dff154344ad71562"
+        "bytes": 7572,
+        "sha256": "dfe11677b6a29bede9f2fc3b67df9c95fb0c432a3c06742bd35bc01235a97141"
       }
     },
     {
@@ -404,8 +404,8 @@
         "origin": "git:68c9e8a1b7e3c952be5cb62e75c618e2b7424f9b:packages/report-engine/test/run-behavior-v1-medications.mjs"
       },
       "current": {
-        "bytes": 5280,
-        "sha256": "ebf90958e8974d2ecd15cef2119f451e0584e02c7514dbe9f78231bdac4a6e4a"
+        "bytes": 5285,
+        "sha256": "96f8705262832653960b9205374943b06abcea402c76bb267f9135c779096a38"
       }
     }
   ],
@@ -434,12 +434,12 @@
   },
   "pdfReaderVersion": "0.1.1",
   "previousSnapshot": {
-    "version": "0.1.16",
-    "commit": "334f33bdb704365f8b9b8c031579002d88847879",
-    "annotatedTagObject": "43f0a364fec90cf93a8ec3ee800d97d5bd5bde88",
-    "recoveryFile": "releases/report-engine/andinyx42069-report-engine-0.1.16.tgz",
-    "bytes": 139114,
-    "sha256": "39c53b892f8d02a6d0f310863b49eab6180130d40f81ffcad15c10d825e1a6de",
+    "version": "0.1.17",
+    "commit": "339d02346751fb5aba4a21cd0d5b3a8c021f96ed",
+    "annotatedTagObject": "2d66a04ea2a63effb9d00abcdaa025460e51c582",
+    "recoveryFile": "releases/report-engine/andinyx42069-report-engine-0.1.17.tgz",
+    "bytes": 139822,
+    "sha256": "75ec71d228ed6182d50bb2e5544df2d3d94614132221445e2e145af6e544913a",
     "members": 59
   }
 }

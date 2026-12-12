@@ -40,8 +40,8 @@ export const PSYCHOTROPIC_DRUGS = {
     suvorexant: ['belsomra'], lemborexant: ['dayvigo'], daridorexant: ['quviviq'],
   },
   'mood stabilizer': {
-    lithium: [], divalproex: [], 'valproic acid': [], valproate: [],
-    carbamazepine: [], lamotrigine: [], oxcarbazepine: [],
+    lithium: ['lithobid'], divalproex: ['depakote'], 'valproic acid': [], valproate: [],
+    carbamazepine: ['tegretol'], lamotrigine: ['lamictal'], oxcarbazepine: [],
   },
   'other psychotropic': {
     'dextromethorphan-quinidine': ['nuedexta'],
@@ -85,11 +85,21 @@ export function classifyPsychotropic(text: string): PsychotropicClass | '' {
   const match = namedDrug(text);
   if (!match) return '';
   const purpose = indication(text);
-  if (match.key === 'hydroxyzine' && /\b(?:itching|pruritus|rash|hives|urticaria|allergy)\b/i.test(purpose)) return '';
+  const psychiatricPurpose = /\b(?:anxiety|mood|behaviors?|bipolar|agitation|aggression|psychosis|schizoaffective|dementia|depression)\b/i.test(purpose);
+  if (match.key === 'hydroxyzine' && /\b(?:itching|pruritus|rash|hives|urticaria|allergy)\b/i.test(purpose) && !psychiatricPurpose) return '';
   if (match.className === 'mood stabilizer' && match.key !== 'lithium') {
-    if (/\b(?:seizures?|epilepsy)\b/i.test(purpose) || !/\b(?:mood|behaviors?|bipolar|agitation|aggression|psychosis|schizoaffective|dementia|depression)\b/i.test(purpose)) return '';
+    if (!/\b(?:mood|behaviors?|bipolar|agitation|aggression|psychosis|schizoaffective|dementia|depression)\b/i.test(purpose)) return '';
   }
   return match.className;
+}
+
+const PRINTED_MEDICATION_STRENGTH = String.raw`(\d+(?:\.\d+)?(?:\s*-\s*\d+(?:\.\d+)?)?\s*(?:mg|mcg|g|ml|units?|%)(?:\s*\/\s*\d*(?:\.\d+)?\s*(?:ml|mg|g|tablet|capsule))?)(?=\s|\b|$)`;
+
+/** First printed strength anywhere in source order text, without dose inference. */
+export function firstPrintedMedicationStrength(source: string): string {
+  // Do not turn a suffix of a decimal, fraction, signed value or identifier
+  // into an unsigned strength that the source never printed by itself.
+  return new RegExp(String.raw`(?<![\w.+/-])${PRINTED_MEDICATION_STRENGTH}`, 'i').exec(source)?.[1] || '';
 }
 
 /** Extract only printed name/strength/frequency. Empty means not printed or ambiguous. */
@@ -99,15 +109,15 @@ export function parseMedicationDetails(source: string): MedicationDetails {
   const prefix = text.split(/\b(?:give|take|apply|administer|inhale|instill|inject|insert|for|every|as needed|daily|twice|three times|four times|at bedtime)\b|\b\d+(?:\.\d+)?\s*(?:mg|mcg|g|ml|units?|%)\b/i)[0].trim();
   const medicationName = drug?.name || prefix.replace(/\s*[,;:]\s*$/, '').trim();
   const tail = drug ? text.slice(drug.end) : text.slice(medicationName.length);
-  // Strength must immediately follow the medication name/formulation, rather
-  // than a later administration instruction or unrelated numeric value.
-  const strengthMatch = /^\s*(?:(?:fumarate|hydrochloride|hcl|hbr|sodium|carbonate|sulfate|succinate|tartrate|oral|tablet|tablets|capsule|capsules|solution|concentrate|suspension|extended release|delayed release|er|xr|dr|odt)\s+){0,4}(\d+(?:\.\d+)?(?:\s*-\s*\d+(?:\.\d+)?)?\s*(?:mg|mcg|g|ml|units?|%)(?:\s*\/\s*\d*(?:\.\d+)?\s*(?:ml|mg|g|tablet|capsule))?)(?=\s|\b|$)/i.exec(tail);
+  // Prefer the printed strength immediately after this first drug name/form;
+  // when absent there, retain the first strength printed anywhere in the order.
+  const strengthMatch = new RegExp(String.raw`^\s*(?:(?:fumarate|hydrochloride|hcl|hbr|sodium|carbonate|sulfate|succinate|tartrate|oral|tablet|tablets|capsule|capsules|solution|concentrate|suspension|extended release|delayed release|er|xr|dr|odt)\s+){0,4}${PRINTED_MEDICATION_STRENGTH}`, 'i').exec(tail);
   const frequencyMatch = /\b(?:every\s+\d+(?:\s*(?:-|to)\s*\d+)?\s*(?:hours?|days?)|(?:one|two|three|four|1|2|3|4)\s+times?\s+(?:a|per)\s+day|once\s+(?:a|per)\s+day|twice\s+(?:a|per)\s+day|at\s+bedtime|each\s+(?:morning|evening|night)|daily|nightly|BID|TID|QID|QHS|QAM|QPM|Q\d+H)\b/i.exec(text);
   return {
     medicationName,
     medicationKey: drug?.key || medicationName.toLowerCase(),
     psychotropicClass: classifyPsychotropic(text),
-    strength: strengthMatch?.[1]?.trim() || '',
+    strength: strengthMatch?.[1]?.trim() || firstPrintedMedicationStrength(source),
     frequency: frequencyMatch?.[0] || '',
     isPrn: /\bPRN\b|\bas needed\b/i.test(text),
   };

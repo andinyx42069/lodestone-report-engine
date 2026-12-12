@@ -17,7 +17,7 @@ assert.deepEqual(parseMedicationDetails('Quetiapine Fumarate Oral Tablet 25 mg G
   strength: '25 mg', frequency: 'twice a day', isPrn: true,
 });
 assert.equal(parseMedicationDetails('Lorazepam every 6 hours as needed').strength, '');
-assert.equal(parseMedicationDetails('Lorazepam as needed, next review in 10 mg').strength, '');
+assert.equal(parseMedicationDetails('Lorazepam as needed, next review in 10 mg').strength, '10 mg');
 assert.equal(parseMedicationDetails('Lorazepam 0.5 mg BID PRN').frequency, 'BID');
 
 const ordersText = [

@@ -33,6 +33,13 @@
       "bytes": 139822,
       "sha256": "75ec71d228ed6182d50bb2e5544df2d3d94614132221445e2e145af6e544913a",
       "members": 59
+    },
+    {
+      "version": "0.1.18",
+      "file": "report-engine/andinyx42069-report-engine-0.1.18.tgz",
+      "bytes": 140131,
+      "sha256": "3071abd5a22f1f43537d660f1752b487a14e39b8b64b4b7ce18f976d3526a385",
+      "members": 59
     }
   ]
 }

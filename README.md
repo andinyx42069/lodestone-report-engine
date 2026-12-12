@@ -1,4 +1,4 @@
-# Lodestone Report Engine 0.1.17
+# Lodestone Report Engine 0.1.18
 
 This source snapshot contains the report engine and its PDF reader. It contains
 no application shell, hosting configuration, authentication system, saved data,
@@ -49,10 +49,16 @@ rules while preserving physical source ownership. Brand-first names retain their
 printed strength and share the generic medication key. See
 [the medication contract](docs/MEDICATIONS-0.1.17.md).
 
+Version 0.1.18 adds the four requested brand aliases, the first-printed-strength
+fallback and mixed-indication precedence. It retains the first recognized
+printed name and generic identity. The current follow-up contract is
+[medication recognition in 0.1.18](docs/MEDICATIONS-0.1.18.md); the retained
+0.1.17 document describes that earlier version.
+
 This engine-only history starts at a clean 0.1.13 root; original private
 ancestors are excluded. Its repository is
 `andinyx42069/lodestone-report-engine` and its snapshot tag is
-`report-engine-v0.1.17`. A clean root gives the snapshot different Git identities
+`report-engine-v0.1.18`. A clean root gives the snapshot different Git identities
 from the original tag. The external release record identifies the actual public
 commit and annotated tag objects.
 
@@ -63,11 +69,11 @@ The retained unchanged 0.1.13 recovery file is
 - SHA256 `01ba0902b1f6fcc7234db126ec57befdb741d80ad11f1ddf0c44d4a0b56f812d`
 - 55 package members
 
-The corresponding 0.1.17 recovery file is
-`releases/report-engine/andinyx42069-report-engine-0.1.17.tgz`.
+The corresponding 0.1.18 recovery file is
+`releases/report-engine/andinyx42069-report-engine-0.1.18.tgz`.
 `releases/report-engine-artifacts.json` pins all retained archives, including the
-unchanged 0.1.14, 0.1.15 and 0.1.16 packages. Verification compares
-a fresh 0.1.17 package byte for byte with its recovery file and scans every
+unchanged 0.1.14, 0.1.15, 0.1.16 and 0.1.17 packages. Verification compares
+a fresh 0.1.18 package byte for byte with its recovery file and scans every
 retained archive member through the source privacy policy.
 
 The current package points to the engine-only public repository. The immutable
