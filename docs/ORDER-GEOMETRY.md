@@ -24,6 +24,13 @@ bytes. Actual internal source whitespace remains invalid for an opaque ID.
 Basic exports omit this property. The engine returns separate source rows and
 does not choose a status winner or deduplicate orders for an application.
 
+When a validated full-Summary PDF prints `Order Date`, version 0.1.19 emits
+optional `row.orderDate` from that owned cell, preserving its printed text.
+`revisionDate` remains the distinct Revision Date value. Layouts without the
+Order Date column omit the property. CSV Order Listing rows likewise retain a
+nonblank printed Order Date under the same optional field. The engine does not
+choose medication courses or calculate clinical schedules.
+
 ## Recognition and atomic results
 
 The printed title `Order Listing Report` establishes applicability. An unrelated

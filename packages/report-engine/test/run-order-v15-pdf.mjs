@@ -37,7 +37,7 @@ for (const variant of ['basic', 'with-id', 'with-order-date']) for (const rotati
   assert.deepEqual(result.metadata, metadata);
   const expected = structuredClone(known);
   if (variant !== 'basic') expected.forEach((row, index) => { row.orderId = ['TEST-O-001', 'TEST-O-002'][index]; });
-  if (variant === 'with-order-date') expected[1].supplyLastOrderDate = '';
+  if (variant === 'with-order-date') { expected[1].supplyLastOrderDate = ''; expected.forEach(row => { row.orderDate = '03/01/2027'; }); }
   assert.deepEqual(plain(result.rows), expected, 'Independent hardcoded canonical answer');
   const ownIds = result.rows.flatMap(row => Object.values(row.source.cells).flat());
   const start = geometry.pages[0].textItems.find(item => item.text === 'Name').y + 2;

@@ -1,4 +1,4 @@
-# Lodestone Report Engine 0.1.18
+# Lodestone Report Engine 0.1.19
 
 This source snapshot contains the report engine and its PDF reader. It contains
 no application shell, hosting configuration, authentication system, saved data,
@@ -55,10 +55,16 @@ printed name and generic identity. The current follow-up contract is
 [medication recognition in 0.1.18](docs/MEDICATIONS-0.1.18.md); the retained
 0.1.17 document describes that earlier version.
 
+Version 0.1.19 returns optional `orderDate` from its own printed Order Date
+column in CSV and all supported full-Summary PDF layouts. Revision Date remains
+separate and exports without Order Date omit the property. The authored
+regression includes a medication missing from an intermediate snapshot and
+returning with its new printed Order Date; course scheduling belongs to callers.
+
 This engine-only history starts at a clean 0.1.13 root; original private
 ancestors are excluded. Its repository is
 `andinyx42069/lodestone-report-engine` and its snapshot tag is
-`report-engine-v0.1.18`. A clean root gives the snapshot different Git identities
+`report-engine-v0.1.19`. A clean root gives the snapshot different Git identities
 from the original tag. The external release record identifies the actual public
 commit and annotated tag objects.
 
@@ -69,11 +75,11 @@ The retained unchanged 0.1.13 recovery file is
 - SHA256 `01ba0902b1f6fcc7234db126ec57befdb741d80ad11f1ddf0c44d4a0b56f812d`
 - 55 package members
 
-The corresponding 0.1.18 recovery file is
-`releases/report-engine/andinyx42069-report-engine-0.1.18.tgz`.
+The corresponding 0.1.19 recovery file is
+`releases/report-engine/andinyx42069-report-engine-0.1.19.tgz`.
 `releases/report-engine-artifacts.json` pins all retained archives, including the
-unchanged 0.1.14, 0.1.15, 0.1.16 and 0.1.17 packages. Verification compares
-a fresh 0.1.18 package byte for byte with its recovery file and scans every
+unchanged 0.1.14, 0.1.15, 0.1.16, 0.1.17 and 0.1.18 packages. Verification compares
+a fresh 0.1.19 package byte for byte with its recovery file and scans every
 retained archive member through the source privacy policy.
 
 The current package points to the engine-only public repository. The immutable

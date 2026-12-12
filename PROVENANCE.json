@@ -1,6 +1,6 @@
 {
   "formatVersion": 1,
-  "engineVersion": "0.1.18",
+  "engineVersion": "0.1.19",
   "scope": [
     "packages/report-engine",
     "packages/pdf-reader"
@@ -13,18 +13,18 @@
   "privateGitAncestorsIncluded": false,
   "package": {
     "name": "@andinyx42069/report-engine",
-    "version": "0.1.18",
-    "recoveryFile": "releases/report-engine/andinyx42069-report-engine-0.1.18.tgz",
-    "bytes": 140131,
-    "sha256": "3071abd5a22f1f43537d660f1752b487a14e39b8b64b4b7ce18f976d3526a385",
+    "version": "0.1.19",
+    "recoveryFile": "releases/report-engine/andinyx42069-report-engine-0.1.19.tgz",
+    "bytes": 140207,
+    "sha256": "4c0ab1c65f6f43f8cac3e96b2daffdc70007bd35e92dae2b5d6b135e096922fc",
     "members": 59,
     "originalPackageMetadataPreserved": false,
-    "packageMetadataDelta": "Version advances to 0.1.18. Repository, registry/access policy and other package metadata remain unchanged.",
+    "packageMetadataDelta": "Version advances to 0.1.19. Repository, registry/access policy and other package metadata remain unchanged.",
     "registryPublication": "Pending at source-snapshot preparation; verification does not publish a registry package. Consult the external release record."
   },
   "pdfReaderPdfJs": "6.5.438",
   "licenseStatus": "No engine license declaration was found in the accepted original tag. This export adds no engine license grant.",
-  "wrapperChanges": "Version 0.1.18 adds the four requested mood-stabilizer brand aliases, a first-printed-strength fallback when no adjacent matched-name strength is available, and psychiatric-indication precedence over co-listed non-psychiatric indications. The exported pure firstPrintedMedicationStrength helper lets applications test retained order text. Physical source geometry, canonical observation schemas, PDF reader 0.1.1 and PDF.js 6.5.438 remain unchanged.",
+  "wrapperChanges": "Version 0.1.19 preserves an optional printed Order Date separately from Revision Date in CSV Order Listing rows and every supported full-Summary PDF geometry emission path. An authored serial-snapshot regression retains each new order date across a missing-medication snapshot. No course scheduling is inferred in the engine. Physical source ownership, medication classification, canonical observation schemas, PDF reader 0.1.1 and PDF.js 6.5.438 remain unchanged.",
   "upstreamFiles": [
     {
       "path": "packages/pdf-reader/src/browser.ts",
@@ -274,7 +274,7 @@
     }
   ],
   "publicRepository": "https://github.com/andinyx42069/lodestone-report-engine",
-  "snapshotTag": "report-engine-v0.1.18",
+  "snapshotTag": "report-engine-v0.1.19",
   "snapshotIdentity": "Engine-only history extends the clean 0.1.13 root. Original private ancestors are excluded; actual release commit and annotated tag objects belong in the external release record.",
   "cleanSnapshotBaselineCommit": "91445dcad3e1b49c18c487149d736c46de666d17",
   "modifiedUpstreamFiles": [
@@ -288,7 +288,7 @@
       },
       "current": {
         "bytes": 958,
-        "sha256": "df6f29ac8b904d36e6c059d75d279ce95f995887ca0451f1ff48ca2b27d8e399"
+        "sha256": "4560ab10c9d2274585e77fdc4d0e363f5d279bf58feffa92049732924e492e14"
       }
     },
     {
@@ -365,8 +365,8 @@
         "origin": "git:68c9e8a1b7e3c952be5cb62e75c618e2b7424f9b:packages/report-engine/src/parse/orders.ts"
       },
       "current": {
-        "bytes": 22659,
-        "sha256": "9ed720f22db2eaa0559fb8024070d8d014b60afeaa12745fb19c24f336db43e3"
+        "bytes": 22891,
+        "sha256": "48534661f5d9ea5ff9d3599393b90fabfb2db48404a1cff8bd96994ba4554874"
       }
     },
     {
@@ -434,12 +434,12 @@
   },
   "pdfReaderVersion": "0.1.1",
   "previousSnapshot": {
-    "version": "0.1.17",
-    "commit": "339d02346751fb5aba4a21cd0d5b3a8c021f96ed",
-    "annotatedTagObject": "2d66a04ea2a63effb9d00abcdaa025460e51c582",
-    "recoveryFile": "releases/report-engine/andinyx42069-report-engine-0.1.17.tgz",
-    "bytes": 139822,
-    "sha256": "75ec71d228ed6182d50bb2e5544df2d3d94614132221445e2e145af6e544913a",
-    "members": 59
+    "version": "0.1.18",
+    "recoveryFile": "releases/report-engine/andinyx42069-report-engine-0.1.18.tgz",
+    "bytes": 140131,
+    "sha256": "3071abd5a22f1f43537d660f1752b487a14e39b8b64b4b7ce18f976d3526a385",
+    "members": 59,
+    "commit": "015273820340d23d133c76ce67773a89c384076f",
+    "annotatedTagObject": "62ec9c9bcb503ba4e98a8590dcd7a2b97ea1dd55"
   }
 }

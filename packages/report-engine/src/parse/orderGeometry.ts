@@ -242,7 +242,7 @@ function readRows(page: OrderListingPdfGeometryPage, header: Header, pageCount: 
     if (!CATEGORIES.has(values.orderCategory!.toLowerCase()) || !STATUSES.has(values.orderStatus!.toLowerCase())) { fail('row-state-unresolved'); return []; }
     const resident = sourceResident(band.cells[header.columns.findIndex(column => column.key === 'residentName')]);
     if (!resident || values.orderId && !/^\S+$/u.test(values.orderId) || !printedDateTime(values.revisionDate!) || values.orderDate && !printedDateTime(values.orderDate) || values.supplyLastOrderDate && !printedDateTime(values.supplyLastOrderDate)) { fail('row-fields-unresolved'); return []; }
-    rows.push({ residentName: resident.name, residentKey: resident.key, orderSummary: values.orderSummary!, ...(values.orderId ? { orderId: values.orderId } : {}), orderCategory: values.orderCategory!, orderStatus: values.orderStatus!, revisionDate: values.revisionDate!, supplyLastOrderDate: values.supplyLastOrderDate ?? '', supplyReorder: values.supplyReorder ?? '', rowIndex: 0,
+    rows.push({ residentName: resident.name, residentKey: resident.key, orderSummary: values.orderSummary!, ...(values.orderId ? { orderId: values.orderId } : {}), orderCategory: values.orderCategory!, orderStatus: values.orderStatus!, revisionDate: values.revisionDate!, ...(values.orderDate ? { orderDate: values.orderDate } : {}), supplyLastOrderDate: values.supplyLastOrderDate ?? '', supplyReorder: values.supplyReorder ?? '', rowIndex: 0,
       ...parseOrderMedicationDetails(values.orderSummary!, values.orderCategory!), source: { pageNumber: page.pageNumber, cells: Object.fromEntries(header.columns.map((column, index) => [column.key, band.cells[index].map(item => item.id)])) } });
   }
   if (!rows.length || ownership.size !== body.length) { fail('rows-unresolved'); return []; }
@@ -315,7 +315,7 @@ function readSourceTrackRows(page: OrderListingPdfGeometryPage, header: Header, 
     if (top < header.bottom - TOLERANCE || bottom >= footerTop || previousBottom !== undefined && top < previousBottom - TOLERANCE || !claim(order.items)) { fail('source-track-coverage'); return []; }
     previousBottom = bottom;
     const summary = cellText(order.summaryItems), values = order.values, resident = order.resident;
-    const row: OrderListingGeometryRow = { residentName: resident.name, residentKey: resident.key, orderSummary: summary, ...(values.orderId ? { orderId: values.orderId } : {}), orderCategory: values.orderCategory!, orderStatus: values.orderStatus!, revisionDate: values.revisionDate!, supplyLastOrderDate: values.supplyLastOrderDate ?? '', supplyReorder: values.supplyReorder ?? '', rowIndex: 0,
+    const row: OrderListingGeometryRow = { residentName: resident.name, residentKey: resident.key, orderSummary: summary, ...(values.orderId ? { orderId: values.orderId } : {}), orderCategory: values.orderCategory!, orderStatus: values.orderStatus!, revisionDate: values.revisionDate!, ...(values.orderDate ? { orderDate: values.orderDate } : {}), supplyLastOrderDate: values.supplyLastOrderDate ?? '', supplyReorder: values.supplyReorder ?? '', rowIndex: 0,
       ...parseOrderMedicationDetails(summary, values.orderCategory!), source: { pageNumber: page.pageNumber, cells: Object.fromEntries(header.columns.map(column => [column.key, (order.cells.get(column.key) ?? []).map(item => item.id)])), residentAnchor: { pageNumber: resident.pageNumber, itemIds: resident.items.map(item => item.id) } } };
     rows.push(row); state.resident = resident; state.row = row; state.summaryItems = [...order.summaryItems];
   }
@@ -512,7 +512,7 @@ function readSourceCycles(page: OrderListingPdfGeometryPage, header: Header, bod
       const cells = new Map<ColumnKey, Item[]>([['residentName', residentItems], ...part.cells]);
       if (!claim([...residentItems, ...part.items])) { fail('source-cycle-coverage'); return false; }
       const summary = cellText(part.summaryItems), values = part.values;
-      const row: OrderListingGeometryRow = { residentName: resident.name, residentKey: resident.key, orderSummary: summary, ...(values.orderId ? { orderId: values.orderId } : {}), orderCategory: values.orderCategory!, orderStatus: values.orderStatus!, revisionDate: values.revisionDate!, supplyLastOrderDate: values.supplyLastOrderDate ?? '', supplyReorder: values.supplyReorder ?? '', rowIndex: 0,
+      const row: OrderListingGeometryRow = { residentName: resident.name, residentKey: resident.key, orderSummary: summary, ...(values.orderId ? { orderId: values.orderId } : {}), orderCategory: values.orderCategory!, orderStatus: values.orderStatus!, revisionDate: values.revisionDate!, ...(values.orderDate ? { orderDate: values.orderDate } : {}), supplyLastOrderDate: values.supplyLastOrderDate ?? '', supplyReorder: values.supplyReorder ?? '', rowIndex: 0,
         ...parseOrderMedicationDetails(summary, values.orderCategory!), source: { pageNumber: page.pageNumber, cells: Object.fromEntries(header.columns.map(column => [column.key, (cells.get(column.key) ?? []).map(item => item.id)])), residentAnchor: { pageNumber: resident.pageNumber, itemIds: resident.items.map(item => item.id) } } };
       rows.push(row); resident.unowned = false; state.row = row; state.summaryItems = [...part.summaryItems];
     }

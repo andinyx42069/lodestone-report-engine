@@ -49,6 +49,7 @@ const COLUMNS: ColumnAliasMap = {
   orderCategory: ['Order Category', 'Category'],
   orderStatus: ['Order Status', 'Status'],
   revisionDate: ['Revision Date', 'Created/Revision Date', 'Created Date', 'Order Date'],
+  orderDate: ['Order Date'],
   supplyLastOrderDate: ['Supply Last Order Date', 'Last Order Date'],
   supplyReorder: ['Supply Reorder', 'Reorder'],
 };
@@ -62,6 +63,8 @@ type OrderListingSourceRow = {
   orderCategory: string;
   orderStatus: string;
   revisionDate: string;
+  /** Printed Order Date, kept separate from the revision date when supplied. */
+  orderDate?: string;
   supplyLastOrderDate: string;
   supplyReorder: string;
   rowIndex: number;
@@ -200,6 +203,7 @@ function parseOrderCsvRows(text: string): OrderListingSourceRow[] {
     const parsedResident = parseResidentValue(readAlias(row, COLUMNS.resident));
     const orderSummary = readAlias(row, COLUMNS.orderSummary);
     const revisionDate = readAlias(row, COLUMNS.revisionDate);
+    const orderDate = readAlias(row, COLUMNS.orderDate);
     if (!parsedResident.name || !orderSummary || !revisionDate) return undefined;
 
     return {
@@ -209,6 +213,7 @@ function parseOrderCsvRows(text: string): OrderListingSourceRow[] {
       orderCategory: readAlias(row, COLUMNS.orderCategory),
       orderStatus: readAlias(row, COLUMNS.orderStatus),
       revisionDate,
+      ...(orderDate ? { orderDate } : {}),
       supplyLastOrderDate: readAlias(row, COLUMNS.supplyLastOrderDate),
       supplyReorder: readAlias(row, COLUMNS.supplyReorder),
       rowIndex: index + 1,
