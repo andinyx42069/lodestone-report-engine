@@ -107,6 +107,14 @@ export {
   SKIN_WOUND_RECOGNITION,
 } from './skinWound.js';
 
+/** The three supported intake families, recognized from content alone. */
+export function classifyReportContent(text: string): 'behaviors' | 'orders' | 'prn' | null {
+  if (recognizesPrn(text)) return 'prn';
+  if (recognizesOrders(text)) return 'orders';
+  if (recognizesBehaviorMonitoring(text)) return 'behaviors';
+  return null;
+}
+
 /** Detect which report family a piece of text belongs to. */
 export function detectReportFamily(text: string, options: ParseOptions = {}): ReportFamily {
   if (recognizesDetailedCensus(text, options)) {

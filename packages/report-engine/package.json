@@ -1,6 +1,6 @@
 {
   "name": "@andinyx42069/report-engine",
-  "version": "0.1.19",
+  "version": "0.1.20",
   "type": "module",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",

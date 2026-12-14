@@ -1,6 +1,6 @@
 {
   "formatVersion": 1,
-  "engineVersion": "0.1.19",
+  "engineVersion": "0.1.20",
   "scope": [
     "packages/report-engine",
     "packages/pdf-reader"
@@ -13,18 +13,18 @@
   "privateGitAncestorsIncluded": false,
   "package": {
     "name": "@andinyx42069/report-engine",
-    "version": "0.1.19",
-    "recoveryFile": "releases/report-engine/andinyx42069-report-engine-0.1.19.tgz",
-    "bytes": 140207,
-    "sha256": "4c0ab1c65f6f43f8cac3e96b2daffdc70007bd35e92dae2b5d6b135e096922fc",
+    "version": "0.1.20",
+    "recoveryFile": "releases/report-engine/andinyx42069-report-engine-0.1.20.tgz",
+    "bytes": 141222,
+    "sha256": "5969ba26fdd444c39aefdfc2549fdd6b3cc850998ac1cbbd4ec5979c47db1c2c",
     "members": 59,
     "originalPackageMetadataPreserved": false,
-    "packageMetadataDelta": "Version advances to 0.1.19. Repository, registry/access policy and other package metadata remain unchanged.",
+    "packageMetadataDelta": "Version advances to 0.1.20. Repository, registry/access policy and other package metadata remain unchanged.",
     "registryPublication": "Pending at source-snapshot preparation; verification does not publish a registry package. Consult the external release record."
   },
   "pdfReaderPdfJs": "6.5.438",
   "licenseStatus": "No engine license declaration was found in the accepted original tag. This export adds no engine license grant.",
-  "wrapperChanges": "Version 0.1.19 preserves an optional printed Order Date separately from Revision Date in CSV Order Listing rows and every supported full-Summary PDF geometry emission path. An authored serial-snapshot regression retains each new order date across a missing-medication snapshot. No course scheduling is inferred in the engine. Physical source ownership, medication classification, canonical observation schemas, PDF reader 0.1.1 and PDF.js 6.5.438 remain unchanged.",
+  "wrapperChanges": "Version 0.1.20 adds a content-only classifier for the three supported intake families, fixed source-owned diagnostics for additional Filters on a validated trailing Behavior parameter page, and optional closed-history/Active-inclusion metadata from explicit recognized Order Status selections. Ordinary Active metadata, source row ownership, medication classification, PDF reader 0.1.1 and PDF.js 6.5.438 remain unchanged. History coverage and GDR scheduling stay in the application.",
   "upstreamFiles": [
     {
       "path": "packages/pdf-reader/src/browser.ts",
@@ -274,7 +274,7 @@
     }
   ],
   "publicRepository": "https://github.com/andinyx42069/lodestone-report-engine",
-  "snapshotTag": "report-engine-v0.1.19",
+  "snapshotTag": "report-engine-v0.1.20",
   "snapshotIdentity": "Engine-only history extends the clean 0.1.13 root. Original private ancestors are excluded; actual release commit and annotated tag objects belong in the external release record.",
   "cleanSnapshotBaselineCommit": "91445dcad3e1b49c18c487149d736c46de666d17",
   "modifiedUpstreamFiles": [
@@ -288,7 +288,7 @@
       },
       "current": {
         "bytes": 958,
-        "sha256": "4560ab10c9d2274585e77fdc4d0e363f5d279bf58feffa92049732924e492e14"
+        "sha256": "4cce0483e5476d41e13de80be385a0aae59ba72cfcb2d3a03d85ce68fa5ccc53"
       }
     },
     {
@@ -352,8 +352,8 @@
         "origin": "git:68c9e8a1b7e3c952be5cb62e75c618e2b7424f9b:packages/report-engine/src/parse/index.ts"
       },
       "current": {
-        "bytes": 5660,
-        "sha256": "444dea8a12f1a02c1d608dde32bd1ae803957c3d8a887530cac8235a7b98ebde"
+        "bytes": 6004,
+        "sha256": "ec7a50d130a17cfca36a9641c410cbbac72ee0868013efb848e3fa5f50c8d420"
       }
     },
     {
@@ -378,8 +378,8 @@
         "origin": "git:68c9e8a1b7e3c952be5cb62e75c618e2b7424f9b:packages/report-engine/src/parse/reportMetadata.ts"
       },
       "current": {
-        "bytes": 6397,
-        "sha256": "1c002c4c684c8a4a5ae47f733c716ae54d00d9db2ad4d4a7ecfa8d12c4201437"
+        "bytes": 7393,
+        "sha256": "9f76da415b87caf3d1261547b2f9e38ce0f35081a1a905b5df99d5bacc2409f8"
       }
     },
     {
@@ -420,7 +420,8 @@
     "packages/pdf-reader/src/orderFontDependency.ts",
     "packages/report-engine/src/parse/orders.ts",
     "packages/report-engine/src/parse/reportMetadata.ts",
-    "packages/report-engine/src/data/psychotropics.ts"
+    "packages/report-engine/src/data/psychotropics.ts",
+    "packages/report-engine/src/parse/behaviorDocument.ts"
   ],
   "retainedRecoveryPackage": {
     "name": "@andinyx42069/report-engine",
@@ -434,12 +435,12 @@
   },
   "pdfReaderVersion": "0.1.1",
   "previousSnapshot": {
-    "version": "0.1.18",
-    "recoveryFile": "releases/report-engine/andinyx42069-report-engine-0.1.18.tgz",
-    "bytes": 140131,
-    "sha256": "3071abd5a22f1f43537d660f1752b487a14e39b8b64b4b7ce18f976d3526a385",
+    "version": "0.1.19",
+    "recoveryFile": "releases/report-engine/andinyx42069-report-engine-0.1.19.tgz",
+    "bytes": 140207,
+    "sha256": "4c0ab1c65f6f43f8cac3e96b2daffdc70007bd35e92dae2b5d6b135e096922fc",
     "members": 59,
-    "commit": "015273820340d23d133c76ce67773a89c384076f",
-    "annotatedTagObject": "62ec9c9bcb503ba4e98a8590dcd7a2b97ea1dd55"
+    "commit": "b7165e0f60b6a5de2673be985287d90b55811c71",
+    "annotatedTagObject": "5f67acaae378e18c715f58a76bf3ead9aee625c0"
   }
 }

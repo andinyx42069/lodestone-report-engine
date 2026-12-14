@@ -8,6 +8,10 @@ export interface ReportMetadata {
   facilityCode?: string;
   facilityIdentifiersConflict?: true;
   runDate?: string;
+  /** An explicit printed Order Status selection includes closed history. */
+  orderHistoryIncluded?: true;
+  /** Present beside history intent only; false excludes an Active snapshot. */
+  orderActiveIncluded?: boolean;
   coverage?: { from: string; to: string };
 }
 export interface ReportMetadataOptions {
@@ -78,6 +82,19 @@ export function parseReportMetadata(text: string, options: ReportMetadataOptions
   if(options.family==='orders') {
     delete result.coverage;
     if(runDate) result.coverage={from:runDate,to:runDate};
+    const selected = [...new Set(lines.flatMap(line => {
+      const field = /^Order Status\s*:\s*(.+)$/i.exec(line);
+      return field ? [field[1].toLowerCase()] : [];
+    }))];
+    if (selected.length === 1) {
+      const parts = selected[0].split(/\s*(?:,|;|\/|\band\b)\s*/).filter(Boolean);
+      const allowed = ['active', 'on hold', 'discontinued', 'completed', 'struck out', 'pending clinical review', 'pending confirmation'];
+      const all = parts.length === 1 && parts[0] === 'all';
+      if (all || parts.length > 0 && parts.every(part => allowed.includes(part)) && parts.some(part => ['discontinued', 'completed'].includes(part))) {
+        result.orderHistoryIncluded = true;
+        result.orderActiveIncluded = all || parts.includes('active');
+      }
+    }
   }
   return result;
 }

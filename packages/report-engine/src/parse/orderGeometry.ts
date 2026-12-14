@@ -626,6 +626,11 @@ function readFilters(items: Item[], header: Header, fail: Fail): boolean {
     fail('unowned-header'); return false;
   }
   if (['resident', 'unit', 'floor', 'status', 'order status', 'order date range'].some(role => !filters.has(role))) { fail('header-filter-unresolved'); return false; }
+  const history = parseReportMetadata('Order Status: ' + filters.get('order status'), { family: 'orders' });
+  if (history.orderHistoryIncluded) {
+    header.metadata.orderHistoryIncluded = true;
+    header.metadata.orderActiveIncluded = history.orderActiveIncluded;
+  }
   header.filters = [...filters].sort(([left], [right]) => left.localeCompare(right)).map(([key, value]) => key + ':' + value);
   return true;
 }

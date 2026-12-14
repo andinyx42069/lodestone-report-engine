@@ -7,6 +7,8 @@ export interface PreparedBehaviorGeometryDocument {
   document: BehaviorPdfGeometryDocument;
   /** Positively recognized, non-clinical trailing parameter pages only. */
   metadataPageNumbers: number[];
+  /** Fixed source-layout diagnostics; never include printed filter contents. */
+  diagnostics?: Array<{ code: 'behavior-document.filtered-report'; severity: 'error'; pageNumber: number }>;
 }
 
 const TITLE = 'Behavior Monitoring and Interventions Report';
@@ -24,21 +26,24 @@ export function prepareBehaviorGeometryDocument(document: BehaviorPdfGeometryDoc
   const ordered = [...document.pages].sort((left, right) => left.pageNumber - right.pageNumber);
   if (ordered.some((page, index) => page.pageNumber !== index + 1)) return unchanged();
   const first = ordered[0], last = ordered[ordered.length - 1];
-  if (!isParameterPage(last, first, document.pageCount)) return unchanged();
+  if (!isParameterPage(last, first, document.pageCount)) {
+    return hasAdditionalFilters(last, first, document.pageCount)
+      ? { ...unchanged(), diagnostics: [{ code: 'behavior-document.filtered-report', severity: 'error', pageNumber: last.pageNumber }] }
+      : unchanged();
+  }
   return {
     document: { ...document, pages: document.pages.filter((page) => page !== last) },
     metadataPageNumbers: [last.pageNumber],
   };
 }
 
-function isParameterPage(page: BehaviorPdfGeometryPage, first: BehaviorPdfGeometryPage, physicalPageCount: number): boolean {
-  if (!near(page.width, 792) || !near(page.height, 612) || page.images.length !== 0 || page.segments.length !== 1) return false;
+function parameterFrame(page: BehaviorPdfGeometryPage, first: BehaviorPdfGeometryPage, physicalPageCount: number): { items: PdfPositionedTextItem[]; core: PdfPositionedTextItem[] } | undefined {
+  if (!near(page.width, 792) || !near(page.height, 612) || page.images.length !== 0 || page.segments.length !== 1) return undefined;
   const line = page.segments[0];
   if (!line.stroked || !near(Math.min(line.x1, line.x2), 20) || !near(Math.max(line.x1, line.x2), 772)
-    || !near(line.y1, 57) || !near(line.y2, 57) || Math.abs(line.y2 - line.y1) > 0.75) return false;
+    || !near(line.y1, 57) || !near(line.y2, 57) || Math.abs(line.y2 - line.y1) > 0.75) return undefined;
   const items = page.textItems.filter((item) => collapseWhitespace(item.text));
-  if (items.length !== 4 && items.length !== 7) return false;
-  if (items.some((item) => !withinPage(item, page))) return false;
+  if (items.some((item) => !withinPage(item, page))) return undefined;
   const one = (x: number, y: number, accepts: (value: string) => boolean): PdfPositionedTextItem | undefined => {
     const matches = items.filter((item) => near(item.x, x) && near(item.y, y) && accepts(collapseWhitespace(item.text)));
     return matches.length === 1 ? matches[0] : undefined;
@@ -50,10 +55,20 @@ function isParameterPage(page: BehaviorPdfGeometryPage, first: BehaviorPdfGeomet
     const match = /^Page\s+(\d+)\s+of\s+(\d+)$/i.exec(value);
     return !!match && Number(match[1]) === page.pageNumber && Number(match[2]) === physicalPageCount;
   });
-  if (!title || !user || !facility || !footer) return false;
+  if (!title || !user || !facility || !footer) return undefined;
   const firstText = new Set(first.textItems.map((item) => collapseWhitespace(item.text)));
-  if (!firstText.has(TITLE) || !firstText.has(collapseWhitespace(user.text)) || !firstText.has(collapseWhitespace(facility.text))) return false;
-  const consumed = [title, user, facility, footer];
+  if (!firstText.has(TITLE) || !firstText.has(collapseWhitespace(user.text)) || !firstText.has(collapseWhitespace(facility.text))) return undefined;
+  return { items, core: [title, user, facility, footer] };
+}
+
+function isParameterPage(page: BehaviorPdfGeometryPage, first: BehaviorPdfGeometryPage, physicalPageCount: number): boolean {
+  const frame = parameterFrame(page, first, physicalPageCount);
+  if (!frame || frame.items.length !== 4 && frame.items.length !== 7) return false;
+  const { items } = frame, consumed = [...frame.core];
+  const one = (x: number, y: number, accepts: (value: string) => boolean): PdfPositionedTextItem | undefined => {
+    const matches = items.filter((item) => near(item.x, x) && near(item.y, y) && accepts(collapseWhitespace(item.text)));
+    return matches.length === 1 ? matches[0] : undefined;
+  };
   if (items.length === 7) {
     const filters = one(20, 81, (value) => value === 'Filters');
     const label = one(20, 103, (value) => value === 'Date Range:');
@@ -62,6 +77,20 @@ function isParameterPage(page: BehaviorPdfGeometryPage, first: BehaviorPdfGeomet
     consumed.push(filters, label, range);
   }
   return new Set(consumed).size === items.length && items.every((item) => consumed.includes(item));
+}
+
+function hasAdditionalFilters(page: BehaviorPdfGeometryPage, first: BehaviorPdfGeometryPage, physicalPageCount: number): boolean {
+  const frame = parameterFrame(page, first, physicalPageCount);
+  if (!frame) return false;
+  const headings = frame.items.filter(item => near(item.x, 20) && near(item.y, 81) && collapseWhitespace(item.text) === 'Filters');
+  if (headings.length !== 1) return false;
+  const body = frame.items.filter(item => !frame.core.includes(item) && item !== headings[0]);
+  const labels = body.filter(item => near(item.x, 20) && near(item.y, 103) && collapseWhitespace(item.text) === 'Date Range:');
+  // The date-value slot remains a date slot even when malformed: that is a
+  // layout/range error, not evidence of an extra filter. Extra source ink below
+  // the validated Filters heading is never stripped or silently imported.
+  const dateItems = labels.length === 1 ? body.filter(item => near(item.x, 20) && near(item.y, 125) && !/\b[A-Za-z][A-Za-z ]{0,50}:/.test(item.text)) : [];
+  return body.some(item => !labels.includes(item) && !dateItems.includes(item) && item.y > 83 && item.y < 580);
 }
 
 function near(actual: number, expected: number): boolean {
